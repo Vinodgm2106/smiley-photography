@@ -1,0 +1,16 @@
+{
+  "name": "Smiley Photography",
+  "short_name": "SmileyPhoto",
+  "description": "Candid, Pre-Wedding, Wedding, Maternity Photography & Cinematic Reels by @smiley_photograph.y",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F0E0D",
+  "theme_color": "#C9A46B",
+  "icons": [
+    {
+      "src": "assets/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
