@@ -41,6 +41,12 @@ const CATEGORY_META = {
     desc: "Vertical 4K highlights and soulful wedding teasers graded for Instagram.",
     pageTitle: "Cinematic Reels | Smiley Photography",
   },
+  fav: {
+    eyebrow: "Your Saved Shortlist",
+    titleHtml: "My <em>Favorites</em>",
+    desc: "Every photo and reel you liked across categories, ready to attach to your booking.",
+    pageTitle: "My Favorites | Smiley Photography",
+  },
 };
 
 const ALL_FRAMES = [
@@ -127,6 +133,7 @@ const ALL_FRAMES = [
   },
 ];
 
+let activeCat = "all";
 let currentList = [];
 let currentIndex = 0;
 
@@ -157,8 +164,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const params = new URLSearchParams(window.location.search);
   const rawCat = (params.get("cat") || "all").toLowerCase();
-  const cat = CATEGORY_META[rawCat] ? rawCat : "all";
-  const meta = CATEGORY_META[cat];
+  activeCat = CATEGORY_META[rawCat] ? rawCat : "all";
+  const meta = CATEGORY_META[activeCat];
 
   document.title = meta.pageTitle;
   document.getElementById("catEyebrow").textContent = meta.eyebrow;
@@ -166,16 +173,29 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("catDesc").textContent = meta.desc;
 
   document.querySelectorAll("[data-cat-link]").forEach((a) => {
-    a.classList.toggle("active", a.dataset.catLink === cat);
+    a.classList.toggle("active", a.dataset.catLink === activeCat);
   });
 
-  currentList = cat === "all" ? ALL_FRAMES : ALL_FRAMES.filter((f) => f.category === cat);
+  refreshCategoryView();
+  initModal();
+});
+
+function refreshCategoryView() {
+  if (activeCat === "all") {
+    currentList = ALL_FRAMES;
+  } else if (activeCat === "fav") {
+    currentList = ALL_FRAMES.filter((f) => savedMap.has(f.igUrl));
+  } else {
+    currentList = ALL_FRAMES.filter((f) => f.category === activeCat);
+  }
+
   document.getElementById("catCount").textContent = `Showing ${currentList.length} ${currentList.length === 1 ? "frame" : "frames"}`;
+  const emptyEl = document.getElementById("favEmpty");
+  if (emptyEl) emptyEl.hidden = currentList.length > 0;
 
   renderFrames(currentList);
   syncSavedBadge();
-  initModal();
-});
+}
 
 function initMobileNav() {
   const toggle = document.getElementById("navToggle");
@@ -259,8 +279,12 @@ function toggleSave(frame) {
     showToast(`Saved "${frame.title}" for your order`);
   }
   saveShortlist(savedMap);
-  syncCardsState();
-  syncSavedBadge();
+  if (activeCat === "fav") {
+    refreshCategoryView();
+  } else {
+    syncCardsState();
+    syncSavedBadge();
+  }
 }
 
 function syncCardsState() {
@@ -279,7 +303,9 @@ function syncCardsState() {
 function syncSavedBadge() {
   const pill = document.getElementById("catSavedLink");
   const count = document.getElementById("catSavedCount");
+  const favBadge = document.getElementById("favBadgeCat");
   if (count) count.textContent = String(savedMap.size);
+  if (favBadge) favBadge.textContent = String(savedMap.size);
   if (pill) pill.hidden = savedMap.size === 0;
 }
 

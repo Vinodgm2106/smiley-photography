@@ -198,6 +198,8 @@ function syncInspirationUI() {
   });
 
   const n = savedInspirations.size;
+  const favBadgeHome = document.getElementById("favBadgeHome");
+  if (favBadgeHome) favBadgeHome.textContent = String(n);
   if (countSpan) countSpan.textContent = String(n);
   if (pill) pill.hidden = n === 0;
   document.dispatchEvent(new CustomEvent("inspirations:changed"));
