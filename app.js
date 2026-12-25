@@ -216,6 +216,18 @@ function toggleInspiration(card) {
   }
   persistShortlistMap(savedInspirations);
   syncInspirationUI();
+
+  // Keep My Favorites badge fresh on mobile bfcache Back navigation and across tabs
+  const refreshFromStorage = () => {
+    const fresh = loadShortlistMap();
+    savedInspirations.clear();
+    fresh.forEach((v, k) => savedInspirations.set(k, v));
+    syncInspirationUI();
+  };
+  window.addEventListener("pageshow", refreshFromStorage);
+  window.addEventListener("storage", (e) => {
+    if (e.key === SHORTLIST_KEY) refreshFromStorage();
+  });
 }
 
 function initInspirationPicker() {
@@ -238,6 +250,18 @@ function initInspirationPicker() {
   }
 
   syncInspirationUI();
+
+  // Keep My Favorites badge fresh on mobile bfcache Back navigation and across tabs
+  const refreshFromStorage = () => {
+    const fresh = loadShortlistMap();
+    savedInspirations.clear();
+    fresh.forEach((v, k) => savedInspirations.set(k, v));
+    syncInspirationUI();
+  };
+  window.addEventListener("pageshow", refreshFromStorage);
+  window.addEventListener("storage", (e) => {
+    if (e.key === SHORTLIST_KEY) refreshFromStorage();
+  });
 }
 
 /* ---------- Popup Modal (Opens Full Instagram Embed on Click) ---------- */
@@ -246,6 +270,7 @@ let currentIndex = 0;
 
 function initLightbox() {
   const lightbox = document.getElementById("lightbox");
+  if (!lightbox) return;
   const lbIframe = document.getElementById("lbIframe");
   const lbTag = document.getElementById("lbTag");
   const lbSaveBtn = document.getElementById("lbSaveBtn");

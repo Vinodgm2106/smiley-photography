@@ -178,7 +178,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   refreshCategoryView();
   initModal();
+
+  // Stay synced on mobile Back (bfcache) or across browser tabs
+  const syncFromStorage = () => {
+    const fresh = loadShortlist();
+    savedMap.clear();
+    fresh.forEach((v, k) => savedMap.set(k, v));
+    refreshCategoryView();
+  };
+  window.addEventListener("pageshow", syncFromStorage);
+  window.addEventListener("storage", (e) => {
+    if (e.key === SHORTLIST_KEY) syncFromStorage();
+  });
 });
+
+function getValidFavCount() {
+  return ALL_FRAMES.filter((f) => savedMap.has(f.igUrl)).length;
+}
 
 function refreshCategoryView() {
   if (activeCat === "all") {
@@ -304,9 +320,10 @@ function syncSavedBadge() {
   const pill = document.getElementById("catSavedLink");
   const count = document.getElementById("catSavedCount");
   const favBadge = document.getElementById("favBadgeCat");
-  if (count) count.textContent = String(savedMap.size);
-  if (favBadge) favBadge.textContent = String(savedMap.size);
-  if (pill) pill.hidden = savedMap.size === 0;
+  const favCount = getValidFavCount();
+  if (count) count.textContent = String(favCount);
+  if (favBadge) favBadge.textContent = String(favCount);
+  if (pill) pill.hidden = favCount === 0;
 }
 
 function initModal() {
@@ -338,7 +355,16 @@ function initModal() {
     const frame = currentList[currentIndex];
     if (!frame) return;
     toggleSave(frame);
-    syncModalSave(frame);
+    if (activeCat === "fav") {
+      if (currentList.length === 0) {
+        close();
+      } else {
+        currentIndex = Math.min(currentIndex, currentList.length - 1);
+        openModal(currentIndex);
+      }
+    } else {
+      syncModalSave(frame);
+    }
   });
 }
 
