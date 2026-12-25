@@ -95,8 +95,6 @@ function initOrderForm() {
   const advancePaid = document.getElementById("advancePaid");
   const paymentMethod = document.getElementById("paymentMethod");
   const notes = document.getElementById("notes");
-  const preview = document.getElementById("orderSummaryPreview");
-  const copyBtn = document.getElementById("copyMsgBtn");
   const confirmBox = document.getElementById("orderConfirmBox");
   const confirmTitle = document.getElementById("confirmOrderTitle");
   const confirmMeta = document.getElementById("confirmOrderMeta");
@@ -131,49 +129,6 @@ function initOrderForm() {
     const remaining = Math.max(total - paid, 0);
     return { total, paid, remaining };
   };
-
-  const buildSummary = () => {
-    const { total, paid, remaining } = getAmounts();
-    const favs = loadShortlist();
-    const lines = [
-      `Smiley Photography — Order Summary`,
-      `• Client: ${clientName.value.trim() || "[Your Name]"}`,
-      `• Phone: ${clientPhone.value.trim() || "[Your Phone]"}`,
-      `• Shoot Type: ${shootType.value}`,
-      `• Event Date: ${eventDate.value || "[TBD]"}`,
-      `• Location: ${location.value.trim() || "[City / Venue]"}`,
-      `• Package: ${packageType.value}`,
-      `• Total Amount: ${total > 0 ? formatInr(total) : "To be quoted"}`,
-      `• Advance Paid: ${formatInr(paid)} (${paymentMethod.value})`,
-      `• Remaining Balance: ${total > 0 ? formatInr(remaining) : "TBD"}`,
-    ];
-    if (notes.value.trim()) lines.push(`• Notes: ${notes.value.trim()}`);
-    if (favs.length > 0) {
-      lines.push(``, `• Saved Favorites (${favs.length}):`);
-      favs.forEach((item) => lines.push(`  - ${item.label}`));
-    }
-    return lines.join("\n");
-  };
-
-  const refresh = () => {
-    if (preview) preview.textContent = buildSummary();
-  };
-
-  [clientName, clientPhone, shootType, eventDate, location, packageType, advancePaid, paymentMethod, notes].forEach((el) => {
-    el.addEventListener("input", refresh);
-    el.addEventListener("change", refresh);
-  });
-
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(buildSummary());
-        showToast("Order summary copied!");
-      } catch {
-        showToast("Copy unavailable — select text manually.");
-      }
-    });
-  }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -228,11 +183,8 @@ function initOrderForm() {
     advancePaid.value = "0";
     paymentMethod.value = "Pending";
     notes.value = "";
-    refresh();
     showToast(`Order ${orderCode} confirmed!`);
   });
-
-  refresh();
 }
 
 function initCalendarPicker(initialDate, hiddenInput) {
