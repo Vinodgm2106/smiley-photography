@@ -125,26 +125,87 @@
             <h2 class="section-title">Selected <em>Frames</em></h2>
           </div>
           <p class="section-desc">
-            Select one or multiple categories to filter. Tap any 4:3 frame to open it in a popup,
-            and use &#9825; to shortlist favorites for WhatsApp.
+            Tap any circular category icon to open its dedicated gallery page, or preview all 9 frames below.
+            Use &#9825; to save favorites to your order.
           </p>
         </div>
 
+        <!-- Circular Category Icons (Opens Dedicated Page per Category) -->
+        <nav class="cat-circles reveal" aria-label="Browse categories">
+          <a class="cat-circle" href="category.html?cat=all">
+            <span class="cat-ring">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <em class="cat-badge">9</em>
+            </span>
+            <span class="cat-label">All</span>
+          </a>
+
+          <a class="cat-circle" href="category.html?cat=candid">
+            <span class="cat-ring">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+                <circle cx="12" cy="13.5" r="3.5" />
+              </svg>
+              <em class="cat-badge">2</em>
+            </span>
+            <span class="cat-label">Candid</span>
+          </a>
+
+          <a class="cat-circle" href="category.html?cat=pre-wedding">
+            <span class="cat-ring">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.7-9.2-9C1.6 8 4 5 7.2 5c1.9 0 3.6 1 4.8 2.6C13.2 6 14.9 5 16.8 5 20 5 22.4 8 21.2 11.5c-1.7 4.3-9.2 9-9.2 9z" />
+              </svg>
+              <em class="cat-badge">2</em>
+            </span>
+            <span class="cat-label">Pre-Wedding</span>
+          </a>
+
+          <a class="cat-circle" href="category.html?cat=wedding">
+            <span class="cat-ring">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <circle cx="9.2" cy="13" r="5" />
+                <circle cx="14.8" cy="13" r="5" />
+                <path d="M12 5l1.2 2h-2.4L12 5z" fill="currentColor" stroke="none" />
+              </svg>
+              <em class="cat-badge">1</em>
+            </span>
+            <span class="cat-label">Wedding</span>
+          </a>
+
+          <a class="cat-circle" href="category.html?cat=maternity">
+            <span class="cat-ring">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M12 3c2.2 3.2 3.5 6.2 3.5 9a3.5 3.5 0 1 1-7 0c0-2.8 1.3-5.8 3.5-9z" />
+                <path d="M4.5 14c2.8-.6 5.2.6 7.5 3.5 2.3-2.9 4.7-4.1 7.5-3.5-1.2 4-4.2 6.5-7.5 6.5S5.7 18 4.5 14z" />
+              </svg>
+              <em class="cat-badge">2</em>
+            </span>
+            <span class="cat-label">Maternity</span>
+          </a>
+
+          <a class="cat-circle" href="category.html?cat=reels">
+            <span class="cat-ring">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
+              </svg>
+              <em class="cat-badge">2</em>
+            </span>
+            <span class="cat-label">Cinematic</span>
+          </a>
+        </nav>
+
         <div class="filter-toolbar reveal">
-          <div class="filter-bar" role="group" aria-label="Portfolio categories (multi-select)">
-            <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">All</button>
-            <button class="filter-btn" type="button" aria-pressed="false" data-filter="candid">Candid</button>
-            <button class="filter-btn" type="button" aria-pressed="false" data-filter="pre-wedding">Pre-Wedding</button>
-            <button class="filter-btn" type="button" aria-pressed="false" data-filter="wedding">Wedding</button>
-            <button class="filter-btn" type="button" aria-pressed="false" data-filter="maternity">Maternity</button>
-            <button class="filter-btn" type="button" aria-pressed="false" data-filter="reels">Cinematic Reels</button>
-          </div>
-          <div class="filter-meta">
-            <span class="filter-count" id="filterCount">Showing 9 of 9 posts</span>
-            <button class="selection-pill" type="button" id="shortlistJumpBtn" hidden>
-              <span id="shortlistCount">0</span> Saved &bull; Send on WhatsApp &rarr;
-            </button>
-          </div>
+          <span class="filter-count" id="filterCount">Showing 9 of 9 frames &bull; Tap any icon above to open its page</span>
+          <button class="selection-pill" type="button" id="shortlistJumpBtn" hidden>
+            <span id="shortlistCount">0</span> Saved &bull; Attach to Order &rarr;
+          </button>
         </div>
 
         <div class="gallery-grid" id="galleryGrid">

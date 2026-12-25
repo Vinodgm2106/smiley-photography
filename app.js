@@ -102,15 +102,36 @@ function initCounters() {
   });
 }
 
-/* ---------- Multi-Select Filterable Gallery ---------- */
+/* ---------- Multi-Select Filterable Gallery & Persisted Shortlist ---------- */
+const SHORTLIST_KEY = "smiley_photography_shortlist_v1";
 const selectedCategories = new Set();
-const savedInspirations = new Map();
+
+function loadShortlistMap() {
+  try {
+    const raw = localStorage.getItem(SHORTLIST_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Map(Array.isArray(parsed) ? parsed.map((i) => [i.url, i]) : []);
+  } catch {
+    return new Map();
+  }
+}
+
+function persistShortlistMap(map) {
+  try {
+    localStorage.setItem(SHORTLIST_KEY, JSON.stringify(Array.from(map.values())));
+  } catch {
+    /* ignore storage quota issues */
+  }
+}
+
+const savedInspirations = loadShortlistMap();
 
 function initGalleryFilter() {
   const buttons = Array.from(document.querySelectorAll(".filter-btn"));
   const allBtn = buttons.find((b) => b.dataset.filter === "all");
   const cards = Array.from(document.querySelectorAll(".gallery-card"));
   const countEl = document.getElementById("filterCount");
+  if (!buttons.length) return;
 
   const applyFilter = () => {
     const showAll = selectedCategories.size === 0;
@@ -191,6 +212,7 @@ function toggleInspiration(card) {
     savedInspirations.set(url, { label, url, category: card.dataset.categoryLabel });
     showToast(`Saved "${card.dataset.title}"`);
   }
+  persistShortlistMap(savedInspirations);
   syncInspirationUI();
 }
 
@@ -212,6 +234,8 @@ function initInspirationPicker() {
       document.getElementById("book").scrollIntoView({ behavior: "smooth" });
     });
   }
+
+  syncInspirationUI();
 }
 
 /* ---------- Popup Modal (Opens Full Instagram Embed on Click) ---------- */
