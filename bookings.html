@@ -33,11 +33,10 @@
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary">
-        <a href="index.html#gallery">Our Work</a>
-        <a href="index.html#packages">Packages</a>
+        <a href="index.html">Home</a>
         <a href="bookings.html" class="nav-active">Order Bookings</a>
-        <a href="#payment-methods">Payments</a>
-        <a href="index.html#book" class="btn btn-gold btn-sm">+ New Order</a>
+        <a href="confirm-order.html">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
       </nav>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
@@ -97,7 +96,7 @@
           <div class="b-actions">
             <input type="search" id="orderSearch" class="b-search" placeholder="Search name, ID, date, location..." />
             <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
-            <a href="index.html#book" class="btn btn-gold btn-sm">+ Confirm New Order</a>
+            <a href="confirm-order.html" class="btn btn-gold btn-sm">+ Confirm New Order</a>
           </div>
         </div>
 
@@ -129,101 +128,8 @@
         <div class="orders-empty" id="ordersEmpty" hidden>
           <h3>No matching orders found</h3>
           <p>Confirm your first shoot on the home page and it will appear right here with dates and balances.</p>
-          <a href="index.html#book" class="btn btn-gold btn-sm">Go to Confirm Order</a>
+          <a href="confirm-order.html" class="btn btn-gold btn-sm">Go to Confirm Orders</a>
         </div>
-      </div>
-    </section>
-
-    <!-- Payment Methods Section -->
-    <section class="section section-alt" id="payment-methods">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Fast &amp; Flexible Payments</p>
-            <h2 class="section-title">Payment <em>Methods</em></h2>
-          </div>
-          <p class="section-desc">
-            Select an order to pre-fill its remaining balance, then pay conveniently with
-            Google Pay, PhonePe, Paytm, any UPI app, or Card.
-          </p>
-        </div>
-
-        <div class="pay-picker-bar">
-          <div class="field">
-            <label for="payOrderSelect">Choose Order to Pay</label>
-            <select id="payOrderSelect">
-              <option value="">-- Select a booking (optional) --</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="payAmountInput">Amount (₹)</label>
-            <input id="payAmountInput" type="number" min="1" step="100" value="10000" placeholder="Enter amount" />
-          </div>
-          <div class="upi-chip">
-            <span class="meta-label">Studio UPI ID</span>
-            <div>
-              <code id="studioUpiText">7676342895@ybl</code>
-              <button type="button" class="copy-btn" id="copyUpiBtn">Copy</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="payment-grid">
-          <article class="pay-card">
-            <div class="pay-icon gpay">G</div>
-            <h3>Google Pay</h3>
-            <p>Instant zero-fee UPI transfer straight from Google Pay to Smiley Photography.</p>
-            <a class="btn btn-gold btn-sm btn-full upi-launch-btn" data-app="Google Pay" href="upi://pay?pa=7676342895@ybl&amp;pn=Smiley+Photography&amp;cu=INR">
-              Pay via Google Pay
-            </a>
-          </article>
-
-          <article class="pay-card">
-            <div class="pay-icon phonepe">Pe</div>
-            <h3>PhonePe</h3>
-            <p>Open PhonePe with the studio UPI ID and remaining balance pre-filled automatically.</p>
-            <a class="btn btn-gold btn-sm btn-full upi-launch-btn" data-app="PhonePe" href="upi://pay?pa=7676342895@ybl&amp;pn=Smiley+Photography&amp;cu=INR">
-              Pay via PhonePe
-            </a>
-          </article>
-
-          <article class="pay-card">
-            <div class="pay-icon paytm">P</div>
-            <h3>Paytm</h3>
-            <p>Send advance or final settlement directly through Paytm UPI or wallet balance.</p>
-            <a class="btn btn-gold btn-sm btn-full upi-launch-btn" data-app="Paytm" href="upi://pay?pa=7676342895@ybl&amp;pn=Smiley+Photography&amp;cu=INR">
-              Pay via Paytm
-            </a>
-          </article>
-
-          <article class="pay-card">
-            <div class="pay-icon upi">UPI</div>
-            <h3>Any UPI App</h3>
-            <p>Works with BHIM, Amazon Pay, CRED, WhatsApp Pay &amp; all Indian bank UPI apps.</p>
-            <a class="btn btn-outline btn-sm btn-full upi-launch-btn" data-app="UPI" href="upi://pay?pa=7676342895@ybl&amp;pn=Smiley+Photography&amp;cu=INR">
-              Open UPI App
-            </a>
-          </article>
-
-          <article class="pay-card pay-card-wide">
-            <div class="pay-icon card">CARD</div>
-            <div class="pay-card-copy">
-              <h3>Credit &amp; Debit Cards</h3>
-              <p>
-                Visa, Mastercard &amp; RuPay accepted securely at the studio or via verified payment link
-                (for your security, we never ask for raw card numbers or CVV on this page).
-              </p>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" id="recordCardBtn">
-              Record Card Payment
-            </button>
-          </article>
-        </div>
-
-        <p class="pay-security-note">
-          After completing a payment, tap <strong>Pay / Update</strong> on the booking row above to update
-          the Paid Amount and Remaining Balance. Contact <a href="tel:+917676342895">+91 76763 42895</a> for a card payment link or invoice.
-        </p>
       </div>
     </section>
   </main>
@@ -279,9 +185,9 @@
 
       <div class="footer-links">
         <a href="index.html">Home</a>
-        <a href="index.html#gallery">Our Work</a>
-        <a href="index.html#book">Confirm Order</a>
-        <a href="#payment-methods">Payment Methods</a>
+        <a href="bookings.html">Order Bookings</a>
+        <a href="confirm-order.html">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
         <a href="tel:+917676342895">+91 76763 42895</a>
       </div>
 

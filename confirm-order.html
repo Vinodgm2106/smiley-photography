@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Confirm Orders | Smiley Photography</title>
+  <meta
+    name="description"
+    content="Confirm your Candid, Pre-Wedding, Wedding, Maternity or Cinematic Reel booking with Smiley Photography."
+  />
+  <meta name="theme-color" content="#0F0E0D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="navbar scrolled" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Smiley Photography Home">
+        <img src="assets/logo-mark.svg" alt="" class="brand-mark" width="36" height="36" />
+        <div class="brand-text">
+          <span class="brand-name">Smiley Photography</span>
+          <span class="brand-handle">@smiley_photograph.y</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="bookings.html">Order Bookings</a>
+        <a href="confirm-order.html" class="nav-active">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="bookings-main">
+    <section class="section bookings-hero">
+      <div class="container">
+        <div class="booking-shell">
+          <div class="booking-copy">
+            <p class="eyebrow">Direct Studio Booking</p>
+            <h1 class="section-title">Confirm your <em>order.</em></h1>
+            <p class="section-desc">
+              Enter your shoot details and tap <strong>Confirm Order</strong> to reserve your date.
+              You can view all confirmed orders under <a href="bookings.html" class="inline-gold-link">Order Bookings</a>
+              or complete payment anytime under <a href="payments.html" class="inline-gold-link">Payments</a>.
+            </p>
+
+            <div class="booking-meta">
+              <div>
+                <span class="meta-label">Call / Contact</span>
+                <a href="tel:+917676342895">+91 76763 42895</a>
+              </div>
+              <div>
+                <span class="meta-label">Instagram</span>
+                <a href="https://instagram.com/smiley_photograph.y" target="_blank" rel="noopener noreferrer">@smiley_photograph.y</a>
+              </div>
+              <div>
+                <span class="meta-label">Saved Favorites</span>
+                <a href="category.html?cat=fav"><span id="orderFavCount">0</span> Selected &rarr;</a>
+              </div>
+            </div>
+
+            <div class="message-preview">
+              <div class="preview-header">
+                <span>Live Order Summary</span>
+                <button type="button" class="copy-btn" id="copyMsgBtn">Copy Summary</button>
+              </div>
+              <pre id="orderSummaryPreview"></pre>
+            </div>
+          </div>
+
+          <form class="booking-form" id="bookingForm">
+            <div class="field-row">
+              <div class="field">
+                <label for="clientName">Your Name</label>
+                <input id="clientName" type="text" placeholder="e.g. Aarav &amp; Ananya" required />
+              </div>
+              <div class="field">
+                <label for="clientPhone">Your Phone / WhatsApp</label>
+                <input id="clientPhone" type="tel" placeholder="e.g. 76763 42895" required />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="shootType">Shoot Type</label>
+                <select id="shootType">
+                  <option value="Candid">Candid</option>
+                  <option value="Pre-Wedding">Pre-Wedding</option>
+                  <option value="Wedding">Wedding</option>
+                  <option value="Maternity">Maternity</option>
+                  <option value="Cinematic Reels">Cinematic Reels</option>
+                </select>
+              </div>
+              <div class="field date-field">
+                <label for="eventDateDisplay">Event Date</label>
+                <div class="date-input-wrap">
+                  <input id="eventDateDisplay" type="text" readonly placeholder="Pick event date" aria-haspopup="dialog" aria-expanded="false" />
+                  <input id="eventDate" type="hidden" />
+                  <button type="button" class="date-toggle-btn" id="dateToggleBtn" aria-label="Open calendar">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="3" />
+                      <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="calendar-popover" id="calendarPopover" role="dialog" aria-label="Choose event date" hidden>
+                  <div class="cal-head">
+                    <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">&#8249;</button>
+                    <span class="cal-month-label" id="calMonthLabel"></span>
+                    <button type="button" class="cal-nav" id="calNext" aria-label="Next month">&#8250;</button>
+                  </div>
+                  <div class="cal-weekdays" aria-hidden="true">
+                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                  </div>
+                  <div class="cal-days" id="calDays"></div>
+                  <div class="cal-foot">
+                    <button type="button" class="cal-quick" id="calTodayBtn">Today</button>
+                    <button type="button" class="cal-quick" id="calNextMonthBtn">+1 Month</button>
+                    <button type="button" class="cal-quick cal-close" id="calCloseBtn">Done</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="location">Location / Venue</label>
+                <input id="location" type="text" placeholder="City or Venue Name" />
+              </div>
+              <div class="field">
+                <label for="packageType">Package Interest</label>
+                <select id="packageType">
+                  <option value="Soft Glow Session (₹18,000+)">Soft Glow Session (₹18,000+)</option>
+                  <option value="Signature Story (₹45,000+)" selected>Signature Story (₹45,000+)</option>
+                  <option value="Royal Heritage (₹1,25,000+)">Royal Heritage (₹1,25,000+)</option>
+                  <option value="Custom Quote">Custom Quote</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="advancePaid">Advance Paid (₹, optional)</label>
+                <input id="advancePaid" type="number" min="0" step="500" value="0" placeholder="e.g. 15000" />
+              </div>
+              <div class="field">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod">
+                  <option value="Pending">Pay Later</option>
+                  <option value="Google Pay">Google Pay</option>
+                  <option value="PhonePe">PhonePe</option>
+                  <option value="Paytm">Paytm</option>
+                  <option value="UPI">Other UPI</option>
+                  <option value="Card">Credit / Debit Card</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="notes">Tell us a little about your vision</label>
+              <textarea id="notes" rows="3" placeholder="Outfit vibe, drone/reel request, multi-day schedule..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-gold btn-full">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Confirm Order</span>
+            </button>
+
+            <div class="order-confirm-box" id="orderConfirmBox" hidden>
+              <div class="confirm-head">
+                <span class="confirm-check" aria-hidden="true">&#10003;</span>
+                <div>
+                  <strong id="confirmOrderTitle">Order Confirmed!</strong>
+                  <p id="confirmOrderMeta"></p>
+                </div>
+              </div>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <a href="bookings.html" class="btn btn-gold btn-sm" style="flex:1;">Order Bookings &rarr;</a>
+                <a href="payments.html" class="btn btn-outline btn-sm" style="flex:1;">Go to Payments &rarr;</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img src="assets/logo-mark.svg" alt="" class="brand-mark" width="32" height="32" />
+        <div class="brand-text">
+          <span class="brand-name">Smiley Photography</span>
+          <span class="brand-handle">Confirm Orders</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="bookings.html">Order Bookings</a>
+        <a href="confirm-order.html">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
+        <a href="tel:+917676342895">+91 76763 42895</a>
+      </div>
+      <p class="footer-copy">&copy; <span id="year"></span> Smiley Photography. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="confirm-order.js"></script>
+</body>
+</html>

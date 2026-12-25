@@ -46,12 +46,9 @@
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary">
-        <a href="#gallery">Our Work</a>
-        <a href="#experience">Experience</a>
-        <a href="#packages">Packages</a>
-        <a href="#faq">FAQ</a>
         <a href="bookings.html">Order Bookings</a>
-        <a href="#book" class="btn btn-gold btn-sm">Confirm Order</a>
+        <a href="confirm-order.html">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
       </nav>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
@@ -78,8 +75,8 @@
           From intimate maternity glows to grand destination celebrations.
         </p>
         <div class="hero-actions reveal">
-          <a href="#book" class="btn btn-gold">
-            <span>Book Your Date</span>
+          <a href="confirm-order.html" class="btn btn-gold">
+            <span>Confirm Your Date</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -289,14 +286,12 @@
               <li>1 vertical 4K cinematic reel</li>
               <li>Private Album Picker gallery</li>
             </ul>
-            <button
-              class="btn btn-outline btn-full select-package"
-              type="button"
-              data-shoot="Maternity"
-              data-package="Soft Glow Session (₹18,000+)"
+            <a
+              class="btn btn-outline btn-full"
+              href="confirm-order.html?shoot=Maternity&amp;package=Soft+Glow+Session+(%E2%82%B918%2C000%2B)"
             >
               Select Soft Glow
-            </button>
+            </a>
           </article>
 
           <article class="price-card featured reveal">
@@ -312,14 +307,12 @@
               <li>30-sheet linen print album design</li>
               <li>Priority Album Picker access</li>
             </ul>
-            <button
-              class="btn btn-gold btn-full select-package"
-              type="button"
-              data-shoot="Pre-Wedding"
-              data-package="Signature Story (₹45,000+)"
+            <a
+              class="btn btn-gold btn-full"
+              href="confirm-order.html?shoot=Pre-Wedding&amp;package=Signature+Story+(%E2%82%B945%2C000%2B)"
             >
               Select Signature
-            </button>
+            </a>
           </article>
 
           <article class="price-card reveal">
@@ -334,14 +327,12 @@
               <li>Luxury flush-mount album + 2 mini albums</li>
               <li>48-hour highlight sneak peek</li>
             </ul>
-            <button
-              class="btn btn-outline btn-full select-package"
-              type="button"
-              data-shoot="Wedding"
-              data-package="Royal Heritage (₹1,25,000+)"
+            <a
+              class="btn btn-outline btn-full"
+              href="confirm-order.html?shoot=Wedding&amp;package=Royal+Heritage+(%E2%82%B91%2C25%2C000%2B)"
             >
               Select Royal Heritage
-            </button>
+            </a>
           </article>
         </div>
       </div>
@@ -381,164 +372,7 @@
       </div>
     </section>
 
-    <!-- Order Booking Form -->
-    <section class="section" id="book">
-      <div class="container">
-        <div class="booking-shell reveal">
-          <div class="booking-copy">
-            <p class="eyebrow">Direct Studio Booking</p>
-            <h2 class="section-title">Confirm your <em>order.</em></h2>
-            <p class="section-desc">
-              Fill in your shoot details below and click <strong>Confirm Order</strong> to reserve your slot.
-              Track booked dates, paid amounts, remaining balance, and payment methods on the
-              <a href="bookings.html" class="inline-gold-link">Order Bookings</a> page.
-            </p>
-
-            <div class="booking-meta">
-              <div>
-                <span class="meta-label">Call / Contact</span>
-                <a href="tel:+917676342895">+91 76763 42895</a>
-              </div>
-              <div>
-                <span class="meta-label">Instagram</span>
-                <a href="https://instagram.com/smiley_photograph.y" target="_blank" rel="noopener noreferrer">@smiley_photograph.y</a>
-              </div>
-              <div>
-                <span class="meta-label">Studio Bookings</span>
-                <a href="bookings.html">View All Orders &rarr;</a>
-              </div>
-            </div>
-
-            <div class="message-preview">
-              <div class="preview-header">
-                <span>Live Order Summary</span>
-                <button type="button" class="copy-btn" id="copyMsgBtn">Copy Summary</button>
-              </div>
-              <pre id="whatsappPreview"></pre>
-            </div>
-          </div>
-
-          <form class="booking-form" id="bookingForm">
-            <div class="field-row">
-              <div class="field">
-                <label for="clientName">Your Name</label>
-                <input id="clientName" type="text" placeholder="e.g. Aarav &amp; Ananya" required />
-              </div>
-              <div class="field">
-                <label for="clientPhone">Your Phone / WhatsApp</label>
-                <input id="clientPhone" type="tel" placeholder="e.g. 76763 42895" required />
-              </div>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="shootType">Shoot Type</label>
-                <select id="shootType">
-                  <option value="Candid">Candid</option>
-                  <option value="Pre-Wedding">Pre-Wedding</option>
-                  <option value="Wedding">Wedding</option>
-                  <option value="Maternity">Maternity</option>
-                  <option value="Cinematic Reels">Cinematic Reels</option>
-                </select>
-              </div>
-              <div class="field date-field">
-                <label for="eventDateDisplay">Event Date</label>
-                <div class="date-input-wrap">
-                  <input id="eventDateDisplay" type="text" readonly placeholder="Pick event date" aria-haspopup="dialog" aria-expanded="false" />
-                  <input id="eventDate" type="hidden" />
-                  <button type="button" class="date-toggle-btn" id="dateToggleBtn" aria-label="Open calendar">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="3" />
-                      <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
-                    </svg>
-                  </button>
-                </div>
-                <div class="calendar-popover" id="calendarPopover" role="dialog" aria-label="Choose event date" hidden>
-                  <div class="cal-head">
-                    <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">&#8249;</button>
-                    <span class="cal-month-label" id="calMonthLabel"></span>
-                    <button type="button" class="cal-nav" id="calNext" aria-label="Next month">&#8250;</button>
-                  </div>
-                  <div class="cal-weekdays" aria-hidden="true">
-                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
-                  </div>
-                  <div class="cal-days" id="calDays"></div>
-                  <div class="cal-foot">
-                    <button type="button" class="cal-quick" id="calTodayBtn">Today</button>
-                    <button type="button" class="cal-quick" id="calNextMonthBtn">+1 Month</button>
-                    <button type="button" class="cal-quick cal-close" id="calCloseBtn">Done</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="location">Location / Venue</label>
-                <input id="location" type="text" placeholder="City or Venue Name" />
-              </div>
-              <div class="field">
-                <label for="packageType">Package Interest</label>
-                <select id="packageType">
-                  <option value="Soft Glow Session (₹18,000+)">Soft Glow Session (₹18,000+)</option>
-                  <option value="Signature Story (₹45,000+)" selected>Signature Story (₹45,000+)</option>
-                  <option value="Royal Heritage (₹1,25,000+)">Royal Heritage (₹1,25,000+)</option>
-                  <option value="Custom Quote">Custom Quote</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="advancePaid">Advance Paid (₹, optional)</label>
-                <input id="advancePaid" type="number" min="0" step="500" value="0" placeholder="e.g. 15000" />
-              </div>
-              <div class="field">
-                <label for="paymentMethod">Payment Method</label>
-                <select id="paymentMethod">
-                  <option value="Pending">Pay Later</option>
-                  <option value="Google Pay">Google Pay</option>
-                  <option value="PhonePe">PhonePe</option>
-                  <option value="Paytm">Paytm</option>
-                  <option value="UPI">Other UPI</option>
-                  <option value="Card">Credit / Debit Card</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="notes">Tell us a little about your vision</label>
-              <textarea id="notes" rows="3" placeholder="Outfit vibe, drone/reel request, multi-day schedule..."></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-gold btn-full">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>Confirm Order</span>
-            </button>
-
-            <div class="order-confirm-box" id="orderConfirmBox" hidden>
-              <div class="confirm-head">
-                <span class="confirm-check" aria-hidden="true">&#10003;</span>
-                <div>
-                  <strong id="confirmOrderTitle">Order Confirmed!</strong>
-                  <p id="confirmOrderMeta"></p>
-                </div>
-              </div>
-              <a href="bookings.html" class="btn btn-gold btn-sm btn-full">View Order Bookings &amp; Payment Options &rarr;</a>
-            </div>
-
-            <p class="wa-direct-note">
-              Saved directly to <a href="bookings.html">Order Bookings</a> &bull;
-              Pay later via Google Pay, PhonePe, Paytm, UPI or Card
-            </p>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- Client Reviews (Before Share Your Experience) -->
+    <!-- Client Reviews & Leave a Review (Section 5 on Homepage) -->
     <section class="section section-alt" id="testimonials">
       <div class="container">
         <div class="section-head reveal">
@@ -666,11 +500,13 @@
 
       <div class="footer-links">
         <a href="#gallery">Our Work</a>
+        <a href="#experience">Experience</a>
         <a href="#packages">Packages</a>
-        <a href="bookings.html">Order Bookings</a>
         <a href="#faq">FAQ</a>
         <a href="#testimonials">Reviews</a>
-        <a href="#book">Confirm Order</a>
+        <a href="bookings.html">Order Bookings</a>
+        <a href="confirm-order.html">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
         <a href="tel:+917676342895">+91 76763 42895</a>
         <a href="https://instagram.com/smiley_photograph.y" target="_blank" rel="noopener noreferrer">Instagram</a>
       </div>

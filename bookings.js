@@ -179,13 +179,16 @@ function renderTable(orders) {
 
     const actTd = document.createElement("td");
     const actWrap = createEl("div", "row-actions");
-    const payBtn = createEl("button", "tbl-btn pay", "Pay / Update");
-    payBtn.type = "button";
-    payBtn.addEventListener("click", () => openPaymentModal(o.id));
+  const payBtn = createEl("a", "tbl-btn pay", "Pay");
+    payBtn.href = `payments.html?order=${encodeURIComponent(o.id)}`;
+    const editBtn = createEl("button", "tbl-btn pay", "Update");
+    editBtn.type = "button";
+    editBtn.addEventListener("click", () => openPaymentModal(o.id));
     const delBtn = createEl("button", "tbl-btn del", "Delete");
     delBtn.type = "button";
     delBtn.addEventListener("click", () => deleteOrder(o.id, o.clientName));
     actWrap.appendChild(payBtn);
+    actWrap.appendChild(editBtn);
     actWrap.appendChild(delBtn);
     actTd.appendChild(actWrap);
     tr.appendChild(actTd);
@@ -237,13 +240,16 @@ function renderMobileCards(orders) {
     card.appendChild(nums);
 
     const actions = createEl("div", "order-m-actions");
-    const payBtn = createEl("button", "btn btn-gold btn-sm", "Pay / Update");
-    payBtn.type = "button";
-    payBtn.addEventListener("click", () => openPaymentModal(o.id));
+    const payBtn = createEl("a", "btn btn-gold btn-sm", "Pay");
+    payBtn.href = `payments.html?order=${encodeURIComponent(o.id)}`;
+    const editBtn = createEl("button", "btn btn-outline btn-sm", "Update");
+    editBtn.type = "button";
+    editBtn.addEventListener("click", () => openPaymentModal(o.id));
     const delBtn = createEl("button", "btn btn-outline btn-sm", "Delete");
     delBtn.type = "button";
     delBtn.addEventListener("click", () => deleteOrder(o.id, o.clientName));
     actions.appendChild(payBtn);
+    actions.appendChild(editBtn);
     actions.appendChild(delBtn);
     card.appendChild(actions);
 
@@ -319,69 +325,11 @@ function renderOrderDropdown(orders) {
   if (orders.some((o) => o.id === prev)) select.value = prev;
 }
 
-function updateUpiLinks() {
-  const amtInput = document.getElementById("payAmountInput");
-  const select = document.getElementById("payOrderSelect");
-  const amount = Math.max(0, Number(amtInput ? amtInput.value : 0) || 0);
-  const note = select && select.value ? `Smiley Order Payment` : `Smiley Photography Booking`;
-  const params = new URLSearchParams({
-    pa: BOOKINGS_CONFIG.upiId,
-    pn: BOOKINGS_CONFIG.brandName,
-    cu: "INR",
-    tn: note,
-  });
-  if (amount > 0) params.set("am", String(amount));
-
-  const href = `upi://pay?${params.toString()}`;
-  document.querySelectorAll(".upi-launch-btn").forEach((btn) => {
-    btn.href = href;
-  });
-}
-
 function initPaymentControls() {
-  const upiText = document.getElementById("studioUpiText");
-  if (upiText) upiText.textContent = BOOKINGS_CONFIG.upiId;
-
-  const copyUpiBtn = document.getElementById("copyUpiBtn");
-  if (copyUpiBtn) {
-    copyUpiBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(BOOKINGS_CONFIG.upiId);
-        showToast("UPI ID copied!");
-      } catch {
-        showToast("Copy unavailable — copy manually.");
-      }
-    });
-  }
-
-  const select = document.getElementById("payOrderSelect");
-  const amtInput = document.getElementById("payAmountInput");
-  if (select) {
-    select.addEventListener("change", () => {
-      const order = loadOrders().find((o) => o.id === select.value);
-      if (order && amtInput) {
-        const rem = Math.max(Number(order.totalAmount || 0) - Number(order.amountPaid || 0), 0);
-        if (rem > 0) amtInput.value = String(rem);
-      }
-      updateUpiLinks();
-    });
-  }
-  if (amtInput) amtInput.addEventListener("input", updateUpiLinks);
-
-  const cardBtn = document.getElementById("recordCardBtn");
-  if (cardBtn) {
-    cardBtn.addEventListener("click", () => {
-      const selectedId = select && select.value;
-      const orders = loadOrders();
-      const targetId = selectedId || (orders[0] && orders[0].id);
-      if (!targetId) {
-        showToast("Confirm an order first to record a card payment.");
-        return;
-      }
-      openPaymentModal(targetId, "Card");
-    });
-  }
+  /* Payment methods live exclusively on payments.html */
 }
+
+function updateUpiLinks() {}
 
 /* ---------- Record Payment Modal ---------- */
 function initPaymentModal() {
