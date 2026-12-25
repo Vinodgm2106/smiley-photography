@@ -50,8 +50,8 @@
         <a href="#experience">Experience</a>
         <a href="#packages">Packages</a>
         <a href="#faq">FAQ</a>
-        <a href="#testimonials">Reviews</a>
-        <a href="#book" class="btn btn-gold btn-sm">Book on WhatsApp</a>
+        <a href="bookings.html">Order Bookings</a>
+        <a href="#book" class="btn btn-gold btn-sm">Confirm Order</a>
       </nav>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
@@ -388,21 +388,22 @@
       </div>
     </section>
 
-    <!-- Interactive WhatsApp Booking Composer -->
+    <!-- Order Booking Form -->
     <section class="section" id="book">
       <div class="container">
         <div class="booking-shell reveal">
           <div class="booking-copy">
             <p class="eyebrow">Direct Studio Booking</p>
-            <h2 class="section-title">Let’s create something <em>unforgettable.</em></h2>
+            <h2 class="section-title">Confirm your <em>order.</em></h2>
             <p class="section-desc">
-              Share your event details below to generate a pre-filled WhatsApp inquiry directly to
-              Smiley Photography. We reply within a few hours with date availability.
+              Fill in your shoot details below and click <strong>Confirm Order</strong> to reserve your slot.
+              Track booked dates, paid amounts, remaining balance, and payment methods on the
+              <a href="bookings.html" class="inline-gold-link">Order Bookings</a> page.
             </p>
 
             <div class="booking-meta">
               <div>
-                <span class="meta-label">WhatsApp / Call</span>
+                <span class="meta-label">Call / Contact</span>
                 <a href="tel:+917676342895">+91 76763 42895</a>
               </div>
               <div>
@@ -410,15 +411,15 @@
                 <a href="https://instagram.com/smiley_photograph.y" target="_blank" rel="noopener noreferrer">@smiley_photograph.y</a>
               </div>
               <div>
-                <span class="meta-label">Studio Base</span>
-                <span>Available Worldwide</span>
+                <span class="meta-label">Studio Bookings</span>
+                <a href="bookings.html">View All Orders &rarr;</a>
               </div>
             </div>
 
             <div class="message-preview">
               <div class="preview-header">
-                <span>Live WhatsApp Preview</span>
-                <button type="button" class="copy-btn" id="copyMsgBtn">Copy Text</button>
+                <span>Live Order Summary</span>
+                <button type="button" class="copy-btn" id="copyMsgBtn">Copy Summary</button>
               </div>
               <pre id="whatsappPreview"></pre>
             </div>
@@ -494,20 +495,50 @@
               </div>
             </div>
 
+            <div class="field-row">
+              <div class="field">
+                <label for="advancePaid">Advance Paid (₹, optional)</label>
+                <input id="advancePaid" type="number" min="0" step="500" value="0" placeholder="e.g. 15000" />
+              </div>
+              <div class="field">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod">
+                  <option value="Pending">Pay Later</option>
+                  <option value="Google Pay">Google Pay</option>
+                  <option value="PhonePe">PhonePe</option>
+                  <option value="Paytm">Paytm</option>
+                  <option value="UPI">Other UPI</option>
+                  <option value="Card">Credit / Debit Card</option>
+                </select>
+              </div>
+            </div>
+
             <div class="field">
               <label for="notes">Tell us a little about your vision</label>
               <textarea id="notes" rows="3" placeholder="Outfit vibe, drone/reel request, multi-day schedule..."></textarea>
             </div>
 
             <button type="submit" class="btn btn-gold btn-full">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>Send Inquiry on WhatsApp (+91 76763 42895)</span>
+              <span>Confirm Order</span>
             </button>
+
+            <div class="order-confirm-box" id="orderConfirmBox" hidden>
+              <div class="confirm-head">
+                <span class="confirm-check" aria-hidden="true">&#10003;</span>
+                <div>
+                  <strong id="confirmOrderTitle">Order Confirmed!</strong>
+                  <p id="confirmOrderMeta"></p>
+                </div>
+              </div>
+              <a href="bookings.html" class="btn btn-gold btn-sm btn-full">View Order Bookings &amp; Payment Options &rarr;</a>
+            </div>
+
             <p class="wa-direct-note">
-              Sends directly to <strong>+91 76763 42895</strong> &bull;
-              <a id="waDirectLink" href="https://wa.me/917676342895" target="_blank" rel="noopener noreferrer">Open WhatsApp link &#8599;</a>
+              Saved directly to <a href="bookings.html">Order Bookings</a> &bull;
+              Pay later via Google Pay, PhonePe, Paytm, UPI or Card
             </p>
           </form>
         </div>
@@ -643,11 +674,11 @@
       <div class="footer-links">
         <a href="#gallery">Our Work</a>
         <a href="#packages">Packages</a>
+        <a href="bookings.html">Order Bookings</a>
         <a href="#faq">FAQ</a>
         <a href="#testimonials">Reviews</a>
-        <a href="#book">Book Now</a>
+        <a href="#book">Confirm Order</a>
         <a href="tel:+917676342895">+91 76763 42895</a>
-        <a href="https://wa.me/917676342895" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <a href="https://instagram.com/smiley_photograph.y" target="_blank" rel="noopener noreferrer">Instagram</a>
       </div>
 

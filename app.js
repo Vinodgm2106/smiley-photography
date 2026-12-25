@@ -5,9 +5,16 @@
 const STUDIO_CONFIG = {
   brandName: "Smiley Photography",
   instagram: "@smiley_photograph.y",
-  // Studio WhatsApp number (country code + 10 digits, no + or spaces)
   whatsappNumber: "917676342895",
   displayPhone: "+91 76763 42895",
+  upiId: "7676342895@ybl",
+  ordersStorageKey: "smiley_photography_orders_v1",
+  packagePrices: {
+    "Soft Glow Session (₹18,000+)": 18000,
+    "Signature Story (₹45,000+)": 45000,
+    "Royal Heritage (₹1,25,000+)": 125000,
+    "Custom Quote": 0,
+  },
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -482,7 +489,38 @@ function initReviews() {
   });
 }
 
-/* ---------- WhatsApp Booking Composer ---------- */
+/* ---------- Order Booking Composer (Saves to Order Bookings Page) ---------- */
+function loadOrders() {
+  try {
+    const raw = localStorage.getItem(STUDIO_CONFIG.ordersStorageKey);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOrders(list) {
+  try {
+    localStorage.setItem(STUDIO_CONFIG.ordersStorageKey, JSON.stringify(list));
+  } catch {
+    /* ignore storage quota issues */
+  }
+}
+
+function nextOrderCode(orders) {
+  const year = new Date().getFullYear();
+  const maxNum = orders.reduce((acc, item) => {
+    const match = String(item.orderCode || "").match(/(\d+)$/);
+    return match ? Math.max(acc, Number(match[1])) : acc;
+  }, 0);
+  return `SP-${year}-${String(maxNum + 1).padStart(3, "0")}`;
+}
+
+function formatInr(amount) {
+  return `₹${Number(amount || 0).toLocaleString("en-IN")}`;
+}
+
 function initBookingComposer() {
   const form = document.getElementById("bookingForm");
   const clientName = document.getElementById("clientName");
@@ -491,54 +529,63 @@ function initBookingComposer() {
   const eventDate = document.getElementById("eventDate");
   const location = document.getElementById("location");
   const packageType = document.getElementById("packageType");
+  const advancePaid = document.getElementById("advancePaid");
+  const paymentMethod = document.getElementById("paymentMethod");
   const notes = document.getElementById("notes");
   const preview = document.getElementById("whatsappPreview");
   const copyBtn = document.getElementById("copyMsgBtn");
-  const waDirectLink = document.getElementById("waDirectLink");
+  const confirmBox = document.getElementById("orderConfirmBox");
+  const confirmTitle = document.getElementById("confirmOrderTitle");
+  const confirmMeta = document.getElementById("confirmOrderMeta");
+
+  if (!form || !eventDate) return;
 
   // Default event date to +30 days
   const defaultDate = new Date(Date.now() + 30 * 86400000);
   defaultDate.setHours(0, 0, 0, 0);
   initCalendarPicker(defaultDate, eventDate);
 
-  const buildMessage = () => {
+  const getAmounts = () => {
+    const total = STUDIO_CONFIG.packagePrices[packageType.value] ?? 0;
+    const paidRaw = Math.max(0, Number(advancePaid ? advancePaid.value : 0) || 0);
+    const paid = total > 0 ? Math.min(paidRaw, total) : paidRaw;
+    const remaining = Math.max(total - paid, 0);
+    return { total, paid, remaining };
+  };
+
+  const buildSummary = () => {
+    const { total, paid, remaining } = getAmounts();
     const lines = [
-      `Hi ${STUDIO_CONFIG.brandName} (${STUDIO_CONFIG.instagram})!`,
-      `I'd love to check availability for a shoot:`,
-      ``,
-      `• Name: ${clientName.value.trim() || "[Your Name]"}`,
+      `Smiley Photography — Order Summary`,
+      `• Client: ${clientName.value.trim() || "[Your Name]"}`,
       `• Phone: ${clientPhone && clientPhone.value.trim() ? clientPhone.value.trim() : "[Your Phone]"}`,
       `• Shoot Type: ${shootType.value}`,
       `• Event Date: ${eventDate.value || "[TBD]"}`,
       `• Location: ${location.value.trim() || "[City / Venue]"}`,
       `• Package: ${packageType.value}`,
+      `• Total Amount: ${total > 0 ? formatInr(total) : "To be quoted"}`,
+      `• Advance Paid: ${formatInr(paid)} (${paymentMethod ? paymentMethod.value : "Pending"})`,
+      `• Remaining Balance: ${total > 0 ? formatInr(remaining) : "TBD"}`,
     ];
     if (notes.value.trim()) {
-      lines.push(`• Vision / Notes: ${notes.value.trim()}`);
+      lines.push(`• Notes: ${notes.value.trim()}`);
     }
     if (savedInspirations.size > 0) {
       lines.push(``, `• Saved Inspirations (${savedInspirations.size}):`);
       savedInspirations.forEach((item) => {
-        lines.push(`  - ${item.label}: ${item.url}`);
+        lines.push(`  - ${item.label}`);
       });
     }
-    lines.push(``, `Looking forward to hearing from you!`);
     return lines.join("\n");
   };
 
-  const buildWhatsAppUrl = () =>
-    `https://wa.me/${STUDIO_CONFIG.whatsappNumber}?text=${encodeURIComponent(buildMessage())}`;
-
   const refreshPreview = () => {
-    preview.textContent = buildMessage();
-    if (waDirectLink) {
-      waDirectLink.href = buildWhatsAppUrl();
-    }
+    if (preview) preview.textContent = buildSummary();
   };
 
   document.addEventListener("inspirations:changed", refreshPreview);
 
-  [clientName, clientPhone, shootType, eventDate, location, packageType, notes]
+  [clientName, clientPhone, shootType, eventDate, location, packageType, advancePaid, paymentMethod, notes]
     .filter(Boolean)
     .forEach((el) => {
       el.addEventListener("input", refreshPreview);
@@ -556,20 +603,74 @@ function initBookingComposer() {
     });
   });
 
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(buildMessage());
-      showToast("WhatsApp message copied!");
-    } catch {
-      showToast("Copy unavailable — select text manually.");
-    }
-  });
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildSummary());
+        showToast("Order summary copied!");
+      } catch {
+        showToast("Copy unavailable — select text manually.");
+      }
+    });
+  }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const url = buildWhatsAppUrl();
-    window.open(url, "_blank", "noopener,noreferrer");
-    showToast(`Opening WhatsApp (${STUDIO_CONFIG.displayPhone})...`);
+    const name = clientName.value.trim();
+    const phone = clientPhone ? clientPhone.value.trim() : "";
+    if (!name || !phone) {
+      showToast("Please enter your name and phone number.");
+      return;
+    }
+
+    const { total, paid, remaining } = getAmounts();
+    const orders = loadOrders();
+    const orderCode = nextOrderCode(orders);
+    const methodVal = paymentMethod ? paymentMethod.value : "Pending";
+    const status =
+      total > 0 && remaining === 0
+        ? "Paid in Full"
+        : paid > 0
+        ? "Advance Paid"
+        : "Pending";
+
+    const newOrder = {
+      id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      orderCode,
+      clientName: name,
+      phone,
+      shootType: shootType.value,
+      eventDate: eventDate.value,
+      location: location.value.trim() || "TBD",
+      packageName: packageType.value,
+      totalAmount: total,
+      amountPaid: paid,
+      remainingBalance: remaining,
+      paymentMethod: paid > 0 && methodVal === "Pending" ? "UPI" : methodVal,
+      status,
+      notes: notes.value.trim(),
+      inspirations: Array.from(savedInspirations.values()).map((i) => ({ label: i.label, url: i.url })),
+      createdAt: new Date().toISOString(),
+    };
+
+    orders.unshift(newOrder);
+    saveOrders(orders);
+
+    if (confirmBox && confirmTitle && confirmMeta) {
+      confirmTitle.textContent = `Order Confirmed — ${orderCode}`;
+      confirmMeta.textContent = `${name} • ${shootType.value} on ${eventDate.value} • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
+      confirmBox.hidden = false;
+      confirmBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    clientName.value = "";
+    if (clientPhone) clientPhone.value = "";
+    location.value = "";
+    if (advancePaid) advancePaid.value = "0";
+    if (paymentMethod) paymentMethod.value = "Pending";
+    notes.value = "";
+    refreshPreview();
+    showToast(`Order ${orderCode} confirmed!`);
   });
 
   refreshPreview();
