@@ -129,9 +129,8 @@ function initOrderForm() {
   const confirmTitle = document.getElementById("confirmOrderTitle");
   const confirmMeta = document.getElementById("confirmOrderMeta");
   const favCountEl = document.getElementById("orderFavCount");
-  const favStrip = document.getElementById("favImportedStrip");
-  const favTitle = document.getElementById("favImportedTitle");
-  const favChips = document.getElementById("favImportedChips");
+  const selectAllBtn = document.getElementById("selectAllShootsBtn");
+  const clearBtn = document.getElementById("clearShootsBtn");
   const abRows = document.getElementById("abRows");
   const abTotalVal = document.getElementById("abTotalValue");
   const abRemVal = document.getElementById("abRemainingValue");
@@ -182,28 +181,6 @@ function initOrderForm() {
       cb.checked = autoCats.has(cb.value);
     });
     syncPillVisuals();
-
-    // Render My Favorites imported summary strip
-    if (favStrip && favChips) {
-      if (favs.length > 0) {
-        const catCount = Array.from(
-          new Set(favs.map((f) => normalizeCategoryName(f.category)).filter(Boolean))
-        ).length;
-        if (favTitle) {
-          favTitle.textContent = `${favs.length} saved favorite${favs.length === 1 ? "" : "s"} across ${catCount} ${catCount === 1 ? "category" : "categories"} added automatically`;
-        }
-        favChips.innerHTML = "";
-        favs.forEach((f) => {
-          const chip = document.createElement("span");
-          chip.className = "fav-mini-chip";
-          chip.textContent = f.label || f.category;
-          favChips.appendChild(chip);
-        });
-        favStrip.hidden = false;
-      } else {
-        favStrip.hidden = true;
-      }
-    }
   };
 
   const getAmounts = () => {
@@ -279,6 +256,23 @@ function initOrderForm() {
   });
 
   shootCheckboxes.forEach((cb) => cb.addEventListener("change", refreshBreakdown));
+  if (selectAllBtn) {
+    selectAllBtn.addEventListener("click", () => {
+      shootCheckboxes.forEach((cb) => {
+        cb.checked = true;
+      });
+      packageType.value = "Selected Categories Total (Auto)";
+      refreshBreakdown();
+    });
+  }
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      shootCheckboxes.forEach((cb) => {
+        cb.checked = false;
+      });
+      refreshBreakdown();
+    });
+  }
   packageType.addEventListener("change", refreshBreakdown);
   advancePaid.addEventListener("input", refreshBreakdown);
 

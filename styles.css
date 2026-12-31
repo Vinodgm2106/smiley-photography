@@ -2471,6 +2471,36 @@ textarea {
 }
 
 /* ---------- Multi-Select Shoot Type Pills & Live Amount Breakdown ---------- */
+.field-label-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.shoot-quick-btns {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.mini-filter-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gold-bright);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mini-filter-btn:hover {
+  background: rgba(201, 164, 107, 0.16);
+  border-color: var(--gold-bright);
+}
+
 .shoot-multi-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

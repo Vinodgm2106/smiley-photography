@@ -90,7 +90,13 @@
             </div>
 
             <div class="field">
-              <label>Shoot Types (Select One or Multiple)</label>
+              <div class="field-label-bar">
+                <label>Shoot Types (Select One or Multiple)</label>
+                <div class="shoot-quick-btns">
+                  <button type="button" class="mini-filter-btn" id="selectAllShootsBtn">Select All</button>
+                  <button type="button" class="mini-filter-btn" id="clearShootsBtn">Clear</button>
+                </div>
+              </div>
               <div class="shoot-multi-grid" id="shootTypeGroup" role="group" aria-label="Select shoot categories">
                 <label class="shoot-pill">
                   <input type="checkbox" name="shootTypes" value="Candid" />
@@ -117,13 +123,6 @@
                   <span class="shoot-pill-name">Cinematic Reels</span>
                   <span class="shoot-pill-price">₹25,000</span>
                 </label>
-              </div>
-              <div class="fav-imported-strip" id="favImportedStrip" hidden>
-                <div class="fav-imported-head">
-                  <span id="favImportedTitle">Auto-selected from My Favorites</span>
-                  <a href="category.html?cat=fav">Edit Favorites</a>
-                </div>
-                <div class="fav-imported-chips" id="favImportedChips"></div>
               </div>
             </div>
 
