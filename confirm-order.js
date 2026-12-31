@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Smiley Photography — Dedicated Confirm Orders Page (Multi-Category Support)
+   Smiley Photography — Dedicated Confirm Orders Page (Multi-Category Dropdown)
    ========================================================================== */
 
 const DEFAULT_CATEGORY_PRICES = {
@@ -10,24 +10,12 @@ const DEFAULT_CATEGORY_PRICES = {
   "Cinematic Reels": 25000,
 };
 
-const DEFAULT_PACKAGE_PRICES = {
-  "Selected Categories Total (Auto)": -1,
-  "Soft Glow Session (₹18,000+)": 18000,
-  "Signature Story (₹45,000+)": 45000,
-  "Royal Heritage (₹1,25,000+)": 125000,
-  "Custom Quote": 0,
-};
-
 function cfg() {
   return window.SMILEY_CONFIG || {};
 }
 
 function getCategoryPrices() {
   return cfg().shootCategoryPrices || DEFAULT_CATEGORY_PRICES;
-}
-
-function getPackagePrices() {
-  return cfg().packagePrices || DEFAULT_PACKAGE_PRICES;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -121,7 +109,6 @@ function initOrderForm() {
   const shootCheckboxes = Array.from(document.querySelectorAll('input[name="shootTypes"]'));
   const eventDate = document.getElementById("eventDate");
   const location = document.getElementById("location");
-  const packageType = document.getElementById("packageType");
   const advancePaid = document.getElementById("advancePaid");
   const paymentMethod = document.getElementById("paymentMethod");
   const notes = document.getElementById("notes");
@@ -137,51 +124,55 @@ function initOrderForm() {
   const abTotalVal = document.getElementById("abTotalValue");
   const abRemVal = document.getElementById("abRemainingValue");
 
+  if (!form || !ddTrigger || !ddMenu) return;
+
   const getSelectedCategories = () =>
     shootCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value);
 
-  const syncPillVisuals = () => {
+  const setDropdownOpen = (isOpen) => {
+    ddMenu.hidden = !isOpen;
+    ddTrigger.setAttribute("aria-expanded", String(isOpen));
+  };
+
+  ddTrigger.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDropdownOpen(ddMenu.hidden);
+  });
+
+  ddMenu.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!ddMenu.hidden && ddField && !ddField.contains(e.target)) {
+      setDropdownOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !ddMenu.hidden) {
+      setDropdownOpen(false);
+    }
+  });
+
+  const syncDropdownDisplay = () => {
     const catPrices = getCategoryPrices();
     const chosen = getSelectedCategories();
     shootCheckboxes.forEach((cb) => {
       const opt = cb.closest(".multi-dd-option");
       if (opt) opt.classList.toggle("active", cb.checked);
     });
-    if (ddText) {
-      if (chosen.length === 0) {
-        ddText.textContent = "Select shoot types...";
-        ddText.classList.add("is-placeholder");
-      } else {
-        const sum = chosen.reduce((acc, c) => acc + Number(catPrices[c] || 0), 0);
-        ddText.textContent = `${chosen.join(", ")} — ${formatInr(sum)}`;
-        ddText.classList.remove("is-placeholder");
-      }
+    if (chosen.length === 0) {
+      ddText.textContent = "Select shoot types...";
+      ddText.classList.add("is-placeholder");
+    } else {
+      const sum = chosen.reduce((acc, c) => acc + Number(catPrices[c] || 0), 0);
+      ddText.textContent = `${chosen.join(", ")} — ${formatInr(sum)}`;
+      ddText.classList.remove("is-placeholder");
     }
   };
 
-  const setDropdownOpen = (isOpen) => {
-    if (!ddMenu || !ddTrigger) return;
-    ddMenu.hidden = !isOpen;
-    ddTrigger.setAttribute("aria-expanded", String(isOpen));
-  };
-
-  if (ddTrigger && ddMenu) {
-    ddTrigger.addEventListener("click", () => {
-      setDropdownOpen(ddMenu.hidden);
-    });
-    document.addEventListener("click", (e) => {
-      if (!ddMenu.hidden && ddField && !ddField.contains(e.target)) {
-        setDropdownOpen(false);
-      }
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !ddMenu.hidden) {
-        setDropdownOpen(false);
-      }
-    });
-  }
-
-  // Pre-select categories from BOTH My Favorites AND URL ?shoot=... / ?cat=...
   const applyInitialSelections = () => {
     const favs = loadShortlist();
     if (favCountEl) favCountEl.textContent = String(favs.length);
@@ -201,14 +192,6 @@ function initOrderForm() {
       });
     }
 
-    const reqPkg = params.get("package");
-    if (reqPkg && Array.from(packageType.options).some((o) => o.value === reqPkg) && autoCats.size <= 1) {
-      packageType.value = reqPkg;
-    } else if (autoCats.size > 0) {
-      // Whenever favorites/multiple categories exist, auto-sum ALL selected categories!
-      packageType.value = "Selected Categories Total (Auto)";
-    }
-
     if (autoCats.size === 0) {
       autoCats.add("Candid");
     }
@@ -216,32 +199,20 @@ function initOrderForm() {
     shootCheckboxes.forEach((cb) => {
       cb.checked = autoCats.has(cb.value);
     });
-    syncPillVisuals();
+    syncDropdownDisplay();
   };
 
   const getAmounts = () => {
     const selectedCats = getSelectedCategories();
     const catPrices = getCategoryPrices();
-    const pkgPrices = getPackagePrices();
-    const pkgVal = pkgPrices[packageType.value];
-
     let total = 0;
-    let breakdownItems = [];
+    const breakdownItems = [];
 
-    if (pkgVal === -1 || pkgVal === undefined) {
-      // Auto-sum EVERY selected shoot category!
-      selectedCats.forEach((cat) => {
-        const p = Number(catPrices[cat] || 0);
-        total += p;
-        breakdownItems.push({ label: cat, amount: p });
-      });
-    } else if (pkgVal === 0) {
-      total = 0;
-      breakdownItems = [{ label: "Custom Quote (To be finalized)", amount: 0 }];
-    } else {
-      total = Number(pkgVal);
-      breakdownItems = [{ label: packageType.value, amount: total }];
-    }
+    selectedCats.forEach((cat) => {
+      const p = Number(catPrices[cat] || 0);
+      total += p;
+      breakdownItems.push({ label: cat, amount: p });
+    });
 
     const paidRaw = Math.max(0, Number(advancePaid.value) || 0);
     const paid = total > 0 ? Math.min(paidRaw, total) : paidRaw;
@@ -250,49 +221,51 @@ function initOrderForm() {
   };
 
   const refreshBreakdown = () => {
-    syncPillVisuals();
+    syncDropdownDisplay();
     const { selectedCats, total, paid, remaining, breakdownItems } = getAmounts();
-    if (abRows) {
-      abRows.innerHTML = "";
-      if (selectedCats.length === 0 && packageType.value === "Selected Categories Total (Auto)") {
-        const warn = document.createElement("div");
-        warn.className = "ab-row ab-warn";
-        warn.textContent = "Please select at least 1 shoot category above.";
-        abRows.appendChild(warn);
-      } else {
-        breakdownItems.forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "ab-row";
-          const lbl = document.createElement("span");
-          lbl.textContent = item.label;
-          const val = document.createElement("span");
-          val.textContent = item.amount > 0 ? formatInr(item.amount) : "TBD";
-          row.append(lbl, val);
-          abRows.appendChild(row);
-        });
-        if (paid > 0) {
-          const advRow = document.createElement("div");
-          advRow.className = "ab-row ab-paid";
-          advRow.innerHTML = `<span>Advance Paid</span><span>−${formatInr(paid)}</span>`;
-          abRows.appendChild(advRow);
-        }
+    abRows.innerHTML = "";
+
+    if (selectedCats.length === 0) {
+      const warn = document.createElement("div");
+      warn.className = "ab-row ab-warn";
+      warn.textContent = "Open the dropdown above and select at least 1 shoot type.";
+      abRows.appendChild(warn);
+    } else {
+      breakdownItems.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "ab-row";
+        const lbl = document.createElement("span");
+        lbl.textContent = item.label;
+        const val = document.createElement("span");
+        val.textContent = formatInr(item.amount);
+        row.append(lbl, val);
+        abRows.appendChild(row);
+      });
+      if (paid > 0) {
+        const advRow = document.createElement("div");
+        advRow.className = "ab-row ab-paid";
+        const aLbl = document.createElement("span");
+        aLbl.textContent = "Advance Paid";
+        const aVal = document.createElement("span");
+        aVal.textContent = `−${formatInr(paid)}`;
+        advRow.append(aLbl, aVal);
+        abRows.appendChild(advRow);
       }
     }
-    if (abTotalVal) abTotalVal.textContent = total > 0 ? formatInr(total) : "TBD";
-    if (abRemVal) abRemVal.textContent = total > 0 ? formatInr(remaining) : "TBD";
+
+    abTotalVal.textContent = formatInr(total);
+    abRemVal.textContent = formatInr(remaining);
   };
 
   applyInitialSelections();
   refreshBreakdown();
 
-  // Keep synced when navigating back from My Favorites on mobile (bfcache)
   window.addEventListener("pageshow", () => {
     applyInitialSelections();
     refreshBreakdown();
   });
 
   shootCheckboxes.forEach((cb) => cb.addEventListener("change", refreshBreakdown));
-  packageType.addEventListener("change", refreshBreakdown);
   advancePaid.addEventListener("input", refreshBreakdown);
 
   const defaultDate = new Date(Date.now() + 30 * 86400000);
@@ -301,6 +274,7 @@ function initOrderForm() {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    setDropdownOpen(false);
     const name = clientName.value.trim();
     const phone = clientPhone.value.trim();
     const { selectedCats, total, paid, remaining } = getAmounts();
@@ -310,6 +284,7 @@ function initOrderForm() {
       return;
     }
     if (selectedCats.length === 0) {
+      setDropdownOpen(true);
       showToast("Please select at least one shoot category.");
       return;
     }
@@ -319,11 +294,9 @@ function initOrderForm() {
 
     const shootTypeLabel = selectedCats.join(", ");
     const pkgDisplay =
-      packageType.value === "Selected Categories Total (Auto)"
-        ? selectedCats.length > 1
-          ? `Multi-Category Bundle (${selectedCats.length} categories)`
-          : `${selectedCats[0]} Package`
-        : packageType.value;
+      selectedCats.length > 1
+        ? `Multi-Category Bundle (${selectedCats.length} categories)`
+        : `${selectedCats[0]} Package`;
 
     const orders = loadOrders();
     const orderCode =
@@ -359,7 +332,6 @@ function initOrderForm() {
       createdAt: new Date().toISOString(),
     };
 
-    // 1. Save to Supabase PostgreSQL
     const sb = window.createSmileySupabase ? window.createSmileySupabase() : null;
     if (sb) {
       const { error } = await sb.from("orders").insert({
@@ -385,12 +357,10 @@ function initOrderForm() {
       }
     }
 
-    // 2. Mirror to private Google Sheets webhook (if configured)
     if (window.sendToGoogleSheets) {
       await window.sendToGoogleSheets(newOrder);
     }
 
-    // 3. Save personal receipt locally for instant Track My Order lookup
     orders.unshift(newOrder);
     saveOrders(orders);
 
@@ -421,7 +391,7 @@ function initOrderForm() {
     }
 
     confirmTitle.textContent = "Order Confirmed!";
-    confirmMeta.textContent = `${shootTypeLabel} • Total ${total > 0 ? formatInr(total) : "TBD"} • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
+    confirmMeta.textContent = `${shootTypeLabel} • Total ${formatInr(total)} • Paid ${formatInr(paid)} • Remaining ${formatInr(remaining)}`;
     confirmBox.hidden = false;
     confirmBox.scrollIntoView({ behavior: "smooth", block: "center" });
 
