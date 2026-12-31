@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Track My Order | Smiley Photography</title>
+  <meta
+    name="description"
+    content="Check your own Smiley Photography booking status, event date, amount paid, and remaining balance using your Order ID and phone number."
+  />
+  <meta name="theme-color" content="#0F0E0D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Customer Navigation (No Admin Controls) -->
+  <header class="navbar scrolled" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Smiley Photography Home">
+        <img src="assets/logo-mark.svg" alt="" class="brand-mark" width="36" height="36" />
+        <div class="brand-text">
+          <span class="brand-name">Smiley Photography</span>
+          <span class="brand-handle">@smiley_photograph.y</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="track-order.html" class="nav-active">Track My Order</a>
+        <a href="confirm-order.html">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="bookings-main">
+    <section class="section bookings-hero">
+      <div class="container" style="max-width: 760px;">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Private Customer Lookup</p>
+            <h1 class="section-title">Track My <em>Order</em></h1>
+          </div>
+          <p class="section-desc">
+            Enter both your <strong>Order ID</strong> and the <strong>Phone Number</strong> used while booking
+            to view only your own order status and payment balance.
+          </p>
+        </div>
+
+        <div class="review-box">
+          <form id="trackForm" class="booking-form">
+            <div class="field-row">
+              <div class="field">
+                <label for="trackOrderCode">Order ID</label>
+                <input id="trackOrderCode" type="text" placeholder="e.g. SP-2026-001" required />
+              </div>
+              <div class="field">
+                <label for="trackPhone">Registered Phone Number</label>
+                <input id="trackPhone" type="tel" placeholder="e.g. 9876543210" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold btn-full">Find My Order</button>
+          </form>
+        </div>
+
+        <div class="order-result-card" id="trackResult" hidden>
+          <div class="order-m-head">
+            <div>
+              <span class="mono-cell" id="resCode"></span>
+              <h2 id="resName" style="font-family:var(--serif);font-size:1.85rem;font-weight:500;"></h2>
+              <p class="cell-sub" id="resShoot"></p>
+            </div>
+            <span class="status-pill" id="resStatus"></span>
+          </div>
+
+          <div class="order-result-grid">
+            <div>
+              <small>Event Date</small>
+              <strong id="resDate"></strong>
+            </div>
+            <div>
+              <small>Location</small>
+              <strong id="resLocation"></strong>
+            </div>
+            <div>
+              <small>Package</small>
+              <strong id="resPackage"></strong>
+            </div>
+            <div>
+              <small>Payment Method</small>
+              <strong id="resMethod"></strong>
+            </div>
+          </div>
+
+          <div class="order-m-nums">
+            <div>
+              <small>Total</small>
+              <strong id="resTotal"></strong>
+            </div>
+            <div>
+              <small>Paid</small>
+              <strong class="paid-cell" id="resPaid"></strong>
+            </div>
+            <div>
+              <small>Remaining</small>
+              <strong class="rem-cell" id="resRem"></strong>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.4rem;">
+            <a class="btn btn-gold btn-sm" id="resPayBtn" href="payments.html">Pay Remaining Balance &rarr;</a>
+            <a class="btn btn-outline btn-sm" href="tel:+917676342895">Call Studio (+91 76763 42895)</a>
+          </div>
+        </div>
+
+        <div class="orders-empty" id="trackNotFound" style="margin-top:1.5rem;" hidden>
+          <h3>No matching order found</h3>
+          <p>Double-check your Order ID and phone number, or call Smiley Photography at <a href="tel:+917676342895" class="inline-gold-link">+91 76763 42895</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img src="assets/logo-mark.svg" alt="" class="brand-mark" width="32" height="32" />
+        <div class="brand-text">
+          <span class="brand-name">Smiley Photography</span>
+          <span class="brand-handle">Track My Order</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="track-order.html">Track My Order</a>
+        <a href="confirm-order.html">Confirm Orders</a>
+        <a href="payments.html">Payments</a>
+        <a href="tel:+917676342895">+91 76763 42895</a>
+      </div>
+      <p class="footer-copy">&copy; <span id="year"></span> Smiley Photography. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <script src="track-order.js"></script>
+</body>
+</html>

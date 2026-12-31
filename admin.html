@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Console | Smiley Photography</title>
+  <meta name="theme-color" content="#0F0E0D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="navbar scrolled" id="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Smiley Photography Home">
+        <img src="assets/logo-mark.svg" alt="" class="brand-mark" width="36" height="36" />
+        <div class="brand-text">
+          <span class="brand-name">Smiley Photography</span>
+          <span class="brand-handle">Private Admin Console</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Admin">
+        <a href="index.html">View Public Site</a>
+        <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn" hidden>Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="bookings-main">
+    <!-- Setup Notice (shown only when backend-config.js has empty Supabase keys) -->
+    <section class="section bookings-hero" id="setupNoticeView" hidden>
+      <div class="container" style="max-width: 680px;">
+        <div class="review-box">
+          <p class="eyebrow">Backend Connection Required</p>
+          <h1 class="section-title" style="font-size:2.3rem;margin-bottom:0.75rem;">Connect <em>Supabase</em></h1>
+          <p class="section-desc" style="max-width:100%;margin-bottom:1.2rem;">
+            For real security, Admin access uses <strong>Supabase Auth + PostgreSQL Row Level Security</strong> —
+            not a hardcoded browser password.
+          </p>
+          <ol class="setup-steps">
+            <li>Create a free project on <strong>supabase.com</strong> and run <code>backend-setup/supabase_schema.sql</code>.</li>
+            <li>Create your Admin email/password under <strong>Authentication → Users</strong> and insert your email into <code>public.admin_users</code>.</li>
+            <li>Paste your <code>supabaseUrl</code> and <code>supabaseAnonKey</code> into <code>portfolio-website/backend-config.js</code>, then push to GitHub.</li>
+            <li>Optionally paste your private <code>googleSheetsWebhookUrl</code> from <code>backend-setup/google_sheets_webhook.gs</code> for automatic Google Sheets backups.</li>
+          </ol>
+          <p class="cell-sub" style="margin-top:1rem;">Full instructions are saved privately in <code>backend-setup/SETUP_GUIDE.md</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Login Gate (Real Supabase Auth) -->
+    <section class="section bookings-hero" id="loginView" hidden>
+      <div class="container" style="max-width: 460px;">
+        <div class="review-box">
+          <p class="eyebrow">Authorized Personnel Only</p>
+          <h1 class="section-title" style="font-size:2.35rem;margin-bottom:0.45rem;">Admin <em>Sign In</em></h1>
+          <p class="section-desc" style="margin-bottom:1.4rem;">
+            Sign in with your Supabase Admin email &amp; password to manage all orders, payments, and reviews.
+          </p>
+          <form id="adminLoginForm" class="booking-form">
+            <div class="field">
+              <label for="adminEmail">Admin Email</label>
+              <input id="adminEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="adminPassword">Password</label>
+              <input id="adminPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+            </div>
+            <p class="login-error" id="loginError" hidden></p>
+            <button type="submit" class="btn btn-gold btn-full">Sign In to Console</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Admin Dashboard -->
+    <section class="section bookings-hero" id="dashboardView" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Admin Only &bull; <span id="adminEmailBadge"></span></p>
+            <h1 class="section-title">Studio <em>Console</em></h1>
+          </div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" id="refreshAdminBtn">Refresh</button>
+            <button type="button" class="btn btn-gold btn-sm" id="exportCsvBtn">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="bookings-kpis">
+          <div class="b-kpi">
+            <span class="b-kpi-label">Total Orders</span>
+            <strong class="b-kpi-value gold" id="kpiOrders">0</strong>
+            <span class="b-kpi-note" id="kpiPendingCount">0 awaiting payment</span>
+          </div>
+          <div class="b-kpi">
+            <span class="b-kpi-label">Total Booking Value</span>
+            <strong class="b-kpi-value" id="kpiTotal">₹0</strong>
+            <span class="b-kpi-note">All customer bookings</span>
+          </div>
+          <div class="b-kpi">
+            <span class="b-kpi-label">Total Collected</span>
+            <strong class="b-kpi-value green" id="kpiPaid">₹0</strong>
+            <span class="b-kpi-note" id="kpiPct">0% collected</span>
+          </div>
+          <div class="b-kpi">
+            <span class="b-kpi-label">Remaining Balance</span>
+            <strong class="b-kpi-value rose" id="kpiRemaining">₹0</strong>
+            <span class="b-kpi-note">Outstanding dues</span>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="filter-btn active" data-admin-tab="orders">All Bookings &amp; Payments</button>
+          <button type="button" class="filter-btn" data-admin-tab="reviews">Reviews Moderation (<span id="pendingReviewsCount">0</span>)</button>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="tabOrders">
+          <div class="bookings-toolbar">
+            <div class="b-filters" role="group" aria-label="Filter orders">
+              <button type="button" class="filter-btn active" data-status-filter="All">All</button>
+              <button type="button" class="filter-btn" data-status-filter="Pending">Pending</button>
+              <button type="button" class="filter-btn" data-status-filter="Advance Paid">Advance Paid</button>
+              <button type="button" class="filter-btn" data-status-filter="Paid in Full">Paid in Full</button>
+              <button type="button" class="filter-btn" data-status-filter="Completed">Completed</button>
+            </div>
+            <input type="search" id="orderSearch" class="b-search" placeholder="Search name, phone, ID, date..." />
+          </div>
+
+          <div class="orders-table-wrap">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Client &amp; Phone</th>
+                  <th>Shoot &amp; Package</th>
+                  <th>Event Date</th>
+                  <th>Total</th>
+                  <th>Paid</th>
+                  <th>Remaining</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="orders-mobile-list" id="adminOrdersMobile"></div>
+
+          <div class="orders-empty" id="adminOrdersEmpty" hidden>
+            <h3>No orders found</h3>
+            <p>New bookings from your public site will appear here immediately.</p>
+          </div>
+        </div>
+
+        <!-- Reviews Moderation Tab -->
+        <div id="tabReviews" hidden>
+          <div class="quotes-grid" id="adminReviewsGrid"></div>
+          <div class="orders-empty" id="adminReviewsEmpty" hidden>
+            <h3>No reviews yet</h3>
+            <p>Submitted reviews from customers will appear here for approval or removal.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Update Order / Payment Modal -->
+  <div class="lightbox" id="paymentModal" role="dialog" aria-modal="true" aria-label="Update order" hidden>
+    <button class="lightbox-close" id="payModalClose" type="button" aria-label="Close modal">&times;</button>
+    <div class="modal-card">
+      <p class="eyebrow">Admin Update</p>
+      <h3 id="modalOrderTitle">Update Order</h3>
+      <p class="modal-sub" id="modalOrderSub"></p>
+
+      <form id="recordPaymentForm" class="booking-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="modalAddAmount">Add Payment Amount (₹)</label>
+            <input id="modalAddAmount" type="number" min="0" step="100" required />
+          </div>
+          <div class="field">
+            <label for="modalMethod">Payment Method</label>
+            <select id="modalMethod">
+              <option value="Google Pay">Google Pay</option>
+              <option value="PhonePe">PhonePe</option>
+              <option value="Paytm">Paytm</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="modalTotalPrice">Total Package Price (₹)</label>
+            <input id="modalTotalPrice" type="number" min="0" step="500" required />
+          </div>
+          <div class="field">
+            <label for="modalStatus">Order Status</label>
+            <select id="modalStatus">
+              <option value="Pending">Pending</option>
+              <option value="Advance Paid">Advance Paid</option>
+              <option value="Paid in Full">Paid in Full</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="payFullBtn">Fill Remaining</button>
+          <button type="submit" class="btn btn-gold btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -130,7 +130,7 @@ function initOrderForm() {
     return { total, paid, remaining };
   };
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = clientName.value.trim();
     const phone = clientPhone.value.trim();
@@ -139,17 +139,22 @@ function initOrderForm() {
       return;
     }
 
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
     const { total, paid, remaining } = getAmounts();
     const orders = loadOrders();
-    const orderCode = nextOrderCode(orders);
+    // Use random suffix when saving remotely to prevent duplicate codes across concurrent customers
+    const orderCode = window.createSmileySupabase && window.createSmileySupabase()
+      ? `SP-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`
+      : nextOrderCode(orders);
     const methodVal = paymentMethod.value;
     const status =
-      total > 0 && remaining === 0
-        ? "Paid in Full"
-        : paid > 0
+      paid > 0
         ? "Advance Paid"
         : "Pending";
 
+    const inspirations = loadShortlist().map((i) => ({ label: i.label, url: i.url }));
     const newOrder = {
       id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       orderCode,
@@ -165,15 +170,55 @@ function initOrderForm() {
       paymentMethod: paid > 0 && methodVal === "Pending" ? "UPI" : methodVal,
       status,
       notes: notes.value.trim(),
-      inspirations: loadShortlist().map((i) => ({ label: i.label, url: i.url })),
+      inspirations,
       createdAt: new Date().toISOString(),
     };
 
+    // 1. Save to Supabase PostgreSQL (if configured — strict RLS INSERT only)
+    const sb = window.createSmileySupabase ? window.createSmileySupabase() : null;
+    if (sb) {
+      const { error } = await sb.from("orders").insert({
+        order_code: newOrder.orderCode,
+        client_name: newOrder.clientName,
+        phone: newOrder.phone,
+        shoot_type: newOrder.shootType,
+        package_name: newOrder.packageName,
+        event_date: newOrder.eventDate,
+        location: newOrder.location,
+        total_amount: newOrder.totalAmount,
+        amount_paid: newOrder.amountPaid,
+        payment_method: newOrder.paymentMethod,
+        status: newOrder.status,
+        notes: newOrder.notes,
+        inspirations: newOrder.inspirations,
+      });
+      if (error) {
+        if (submitBtn) submitBtn.disabled = false;
+        showToast(`Could not submit order: ${error.message}`);
+        return;
+      }
+    }
+
+    // 2. Mirror to private Google Sheets webhook (if configured)
+    if (window.sendToGoogleSheets) {
+      await window.sendToGoogleSheets(newOrder);
+    }
+
+    // 3. Store personal receipt locally so customer can check their own order immediately
     orders.unshift(newOrder);
     saveOrders(orders);
 
+    const trackLink = document.getElementById("trackOrderLink");
+    const payLink = document.getElementById("payOrderLink");
+    if (trackLink) trackLink.href = `track-order.html?order=${encodeURIComponent(orderCode)}`;
+    if (payLink) {
+      payLink.href = remaining > 0
+        ? `payments.html?order=${encodeURIComponent(orderCode)}&amount=${encodeURIComponent(remaining)}`
+        : `payments.html?order=${encodeURIComponent(orderCode)}`;
+    }
+
     confirmTitle.textContent = `Order Confirmed — ${orderCode}`;
-    confirmMeta.textContent = `${name} • ${shootType.value} on ${eventDate.value} • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
+    confirmMeta.textContent = `Save your Order ID (${orderCode}) to track status • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
     confirmBox.hidden = false;
     confirmBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
@@ -183,6 +228,7 @@ function initOrderForm() {
     advancePaid.value = "0";
     paymentMethod.value = "Pending";
     notes.value = "";
+    if (submitBtn) submitBtn.disabled = false;
     showToast(`Order ${orderCode} confirmed!`);
   });
 }

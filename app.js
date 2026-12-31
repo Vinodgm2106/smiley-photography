@@ -477,21 +477,7 @@ function initReviews() {
     info.appendChild(author);
     info.appendChild(meta);
 
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "review-delete-btn";
-    delBtn.textContent = "Delete";
-    delBtn.setAttribute("aria-label", `Delete review by ${review.name}`);
-    delBtn.addEventListener("click", () => {
-      if (!window.confirm(`Delete this review by "${review.name}"?`)) return;
-      const updated = loadSavedReviews().filter((item) => item.id !== review.id);
-      saveReviews(updated);
-      card.remove();
-      showToast("Review deleted.");
-    });
-
     footer.appendChild(info);
-    footer.appendChild(delBtn);
 
     card.appendChild(starsDiv);
     card.appendChild(body);
@@ -501,10 +487,41 @@ function initReviews() {
     else grid.appendChild(card);
   };
 
-  const saved = loadSavedReviews();
-  saved.forEach((item) => appendReviewCard(item, true));
+  // Load approved public reviews from Supabase if configured
+  const sb = window.createSmileySupabase ? window.createSmileySupabase() : null;
+  if (sb) {
+    sb.from("reviews")
+      .select("id,name,shoot_type,rating,comment,created_at")
+      .eq("is_approved", true)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!error && Array.isArray(data) && data.length > 0) {
+          grid.innerHTML = "";
+          data.forEach((r) => {
+            appendReviewCard(
+              {
+                id: r.id,
+                name: r.name,
+                shootType: r.shoot_type,
+                rating: Number(r.rating || 5),
+                comment: r.comment,
+                dateLabel: new Date(r.created_at).toLocaleDateString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                }),
+              },
+              false
+            );
+          });
+        }
+      });
+  } else {
+    const saved = loadSavedReviews();
+    saved.forEach((item) => appendReviewCard(item, true));
+  }
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = nameInput.value.trim();
     const comment = textInput.value.trim();
@@ -522,6 +539,26 @@ function initReviews() {
         year: "numeric",
       }),
     };
+
+    if (sb) {
+      const { error } = await sb.from("reviews").insert({
+        name: entry.name,
+        shoot_type: entry.shootType,
+        rating: entry.rating,
+        comment: entry.comment,
+        is_approved: false,
+      });
+      if (error) {
+        showToast(`Could not submit review: ${error.message}`);
+        return;
+      }
+      form.reset();
+      currentRating = 5;
+      paintStars(currentRating);
+      setOpen(false);
+      showToast("Thank you! Your review was submitted for approval.");
+      return;
+    }
 
     const existing = loadSavedReviews();
     existing.push(entry);

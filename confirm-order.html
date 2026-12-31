@@ -34,7 +34,7 @@
 
       <nav class="nav-links" id="navLinks" aria-label="Primary">
         <a href="index.html">Home</a>
-        <a href="bookings.html">Order Bookings</a>
+        <a href="track-order.html">Track My Order</a>
         <a href="confirm-order.html" class="nav-active">Confirm Orders</a>
         <a href="payments.html">Payments</a>
       </nav>
@@ -56,7 +56,7 @@
             <h1 class="section-title">Confirm your <em>order.</em></h1>
             <p class="section-desc">
               Enter your shoot details and tap <strong>Confirm Order</strong> to reserve your date.
-              You can view all confirmed orders under <a href="bookings.html" class="inline-gold-link">Order Bookings</a>
+              You can track your own booking under <a href="track-order.html" class="inline-gold-link">Track My Order</a>
               or complete payment anytime under <a href="payments.html" class="inline-gold-link">Payments</a>.
             </p>
 
@@ -185,8 +185,8 @@
                 </div>
               </div>
               <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-                <a href="bookings.html" class="btn btn-gold btn-sm" style="flex:1;">Order Bookings &rarr;</a>
-                <a href="payments.html" class="btn btn-outline btn-sm" style="flex:1;">Go to Payments &rarr;</a>
+                <a href="track-order.html" id="trackOrderLink" class="btn btn-gold btn-sm" style="flex:1;">Track My Order &rarr;</a>
+                <a href="payments.html" id="payOrderLink" class="btn btn-outline btn-sm" style="flex:1;">Go to Payments &rarr;</a>
               </div>
             </div>
           </form>
@@ -206,7 +206,7 @@
       </div>
       <div class="footer-links">
         <a href="index.html">Home</a>
-        <a href="bookings.html">Order Bookings</a>
+        <a href="track-order.html">Track My Order</a>
         <a href="confirm-order.html">Confirm Orders</a>
         <a href="payments.html">Payments</a>
         <a href="tel:+917676342895">+91 76763 42895</a>
@@ -217,6 +217,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
   <script src="confirm-order.js"></script>
 </body>
 </html>
