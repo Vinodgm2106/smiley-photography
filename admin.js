@@ -60,6 +60,18 @@ function initAuthHandlers() {
 }
 
 async function enterDashboard(user) {
+  const { data: isAdmin, error: roleErr } = await sbClient.rpc("is_admin");
+  if (roleErr || !isAdmin) {
+    await sbClient.auth.signOut();
+    document.getElementById("dashboardView").hidden = true;
+    document.getElementById("adminLogoutBtn").hidden = true;
+    document.getElementById("loginView").hidden = false;
+    const errEl = document.getElementById("loginError");
+    errEl.textContent = "Access denied: this email is not authorized as Admin.";
+    errEl.hidden = false;
+    return;
+  }
+
   document.getElementById("loginView").hidden = true;
   document.getElementById("setupNoticeView").hidden = true;
   document.getElementById("dashboardView").hidden = false;

@@ -13,9 +13,9 @@ window.SMILEY_CONFIG = {
   // Studio verified UPI ID
   upiId: "vinodgm2002-1@okicici",
 
-  // Paste your Supabase Project URL & anon public key (see backend-setup/SETUP_GUIDE.md)
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  // Live Supabase project (publishable key is safe for public clients; RLS enforces security)
+  supabaseUrl: "https://ogekaviziqpjvacozzyz.supabase.co",
+  supabaseAnonKey: "sb_publishable_lXCmpykHrRNqU5usMP2dUw_RCZnjux_",
 
   // Paste your private Google Apps Script Web App URL (optional parallel backup)
   googleSheetsWebhookUrl: "",
