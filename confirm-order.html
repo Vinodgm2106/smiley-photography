@@ -89,17 +89,45 @@
               </div>
             </div>
 
-            <div class="field-row">
-              <div class="field">
-                <label for="shootType">Shoot Type</label>
-                <select id="shootType">
-                  <option value="Candid">Candid</option>
-                  <option value="Pre-Wedding">Pre-Wedding</option>
-                  <option value="Wedding">Wedding</option>
-                  <option value="Maternity">Maternity</option>
-                  <option value="Cinematic Reels">Cinematic Reels</option>
-                </select>
+            <div class="field">
+              <label>Shoot Types (Select One or Multiple)</label>
+              <div class="shoot-multi-grid" id="shootTypeGroup" role="group" aria-label="Select shoot categories">
+                <label class="shoot-pill">
+                  <input type="checkbox" name="shootTypes" value="Candid" />
+                  <span class="shoot-pill-name">Candid</span>
+                  <span class="shoot-pill-price">₹20,000</span>
+                </label>
+                <label class="shoot-pill">
+                  <input type="checkbox" name="shootTypes" value="Pre-Wedding" />
+                  <span class="shoot-pill-name">Pre-Wedding</span>
+                  <span class="shoot-pill-price">₹45,000</span>
+                </label>
+                <label class="shoot-pill">
+                  <input type="checkbox" name="shootTypes" value="Wedding" />
+                  <span class="shoot-pill-name">Wedding</span>
+                  <span class="shoot-pill-price">₹1,25,000</span>
+                </label>
+                <label class="shoot-pill">
+                  <input type="checkbox" name="shootTypes" value="Maternity" />
+                  <span class="shoot-pill-name">Maternity</span>
+                  <span class="shoot-pill-price">₹18,000</span>
+                </label>
+                <label class="shoot-pill">
+                  <input type="checkbox" name="shootTypes" value="Cinematic Reels" />
+                  <span class="shoot-pill-name">Cinematic Reels</span>
+                  <span class="shoot-pill-price">₹25,000</span>
+                </label>
               </div>
+              <div class="fav-imported-strip" id="favImportedStrip" hidden>
+                <div class="fav-imported-head">
+                  <span id="favImportedTitle">Auto-selected from My Favorites</span>
+                  <a href="category.html?cat=fav">Edit Favorites</a>
+                </div>
+                <div class="fav-imported-chips" id="favImportedChips"></div>
+              </div>
+            </div>
+
+            <div class="field-row">
               <div class="field date-field">
                 <label for="eventDateDisplay">Event Date</label>
                 <div class="date-input-wrap">
@@ -129,21 +157,32 @@
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div class="field-row">
               <div class="field">
                 <label for="location">Location / Venue</label>
                 <input id="location" type="text" placeholder="City or Venue Name" />
               </div>
-              <div class="field">
-                <label for="packageType">Package Interest</label>
-                <select id="packageType">
-                  <option value="Soft Glow Session (₹18,000+)">Soft Glow Session (₹18,000+)</option>
-                  <option value="Signature Story (₹45,000+)" selected>Signature Story (₹45,000+)</option>
-                  <option value="Royal Heritage (₹1,25,000+)">Royal Heritage (₹1,25,000+)</option>
-                  <option value="Custom Quote">Custom Quote</option>
-                </select>
+            </div>
+
+            <div class="field">
+              <label for="packageType">Pricing Mode / Package</label>
+              <select id="packageType">
+                <option value="Selected Categories Total (Auto)" selected>Selected Categories Total (Auto-Sum)</option>
+                <option value="Soft Glow Session (₹18,000+)">Soft Glow Session (₹18,000+)</option>
+                <option value="Signature Story (₹45,000+)">Signature Story (₹45,000+)</option>
+                <option value="Royal Heritage (₹1,25,000+)">Royal Heritage (₹1,25,000+)</option>
+                <option value="Custom Quote">Custom Quote</option>
+              </select>
+            </div>
+
+            <div class="amount-breakdown" id="amountBreakdown">
+              <div class="ab-rows" id="abRows"></div>
+              <div class="ab-total">
+                <span>Total Amount</span>
+                <strong id="abTotalValue">₹0</strong>
+              </div>
+              <div class="ab-balance">
+                <span>Remaining Balance</span>
+                <strong id="abRemainingValue">₹0</strong>
               </div>
             </div>
 

@@ -209,6 +209,17 @@ function refreshCategoryView() {
   const emptyEl = document.getElementById("favEmpty");
   if (emptyEl) emptyEl.hidden = currentList.length > 0;
 
+  const bookBtn = document.getElementById("catBookBtn");
+  if (bookBtn) {
+    if (activeCat === "all" || activeCat === "fav") {
+      bookBtn.href = "confirm-order.html";
+      bookBtn.textContent = activeCat === "fav" ? "Confirm Saved Favorites →" : "Go to Confirm Orders →";
+    } else {
+      bookBtn.href = `confirm-order.html?cat=${encodeURIComponent(activeCat)}`;
+      bookBtn.textContent = "Book This Category →";
+    }
+  }
+
   renderFrames(currentList);
   syncSavedBadge();
 }
@@ -381,6 +392,8 @@ function openModal(idx) {
   document.getElementById("lbIframe").src = frame.embedUrl;
   document.getElementById("lbTag").textContent = frame.categoryLabel;
   document.getElementById("lbIgLink").href = frame.igUrl;
+  const lbBook = document.getElementById("lbBookLink");
+  if (lbBook) lbBook.href = `confirm-order.html?shoot=${encodeURIComponent(frame.categoryLabel)}`;
   syncModalSave(frame);
   document.getElementById("lightbox").hidden = false;
   document.body.style.overflow = "hidden";

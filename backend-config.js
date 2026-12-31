@@ -26,10 +26,20 @@ window.SMILEY_CONFIG = {
   localReviewsKey: "smiley_photography_reviews_v1",
 
   packagePrices: {
+    "Selected Categories Total (Auto)": -1,
     "Soft Glow Session (₹18,000+)": 18000,
     "Signature Story (₹45,000+)": 45000,
     "Royal Heritage (₹1,25,000+)": 125000,
     "Custom Quote": 0,
+  },
+
+  // Base price per shoot category (auto-summed when multiple categories are selected)
+  shootCategoryPrices: {
+    "Candid": 20000,
+    "Pre-Wedding": 45000,
+    "Wedding": 125000,
+    "Maternity": 18000,
+    "Cinematic Reels": 25000,
   },
 };
 

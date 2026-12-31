@@ -1,17 +1,34 @@
 /* ==========================================================================
-   Smiley Photography — Dedicated Confirm Orders Page Logic
+   Smiley Photography — Dedicated Confirm Orders Page (Multi-Category Support)
    ========================================================================== */
 
-const ORDER_CONFIG = {
-  ordersStorageKey: "smiley_photography_orders_v1",
-  shortlistStorageKey: "smiley_photography_shortlist_v1",
-  packagePrices: {
-    "Soft Glow Session (₹18,000+)": 18000,
-    "Signature Story (₹45,000+)": 45000,
-    "Royal Heritage (₹1,25,000+)": 125000,
-    "Custom Quote": 0,
-  },
+const DEFAULT_CATEGORY_PRICES = {
+  "Candid": 20000,
+  "Pre-Wedding": 45000,
+  "Wedding": 125000,
+  "Maternity": 18000,
+  "Cinematic Reels": 25000,
 };
+
+const DEFAULT_PACKAGE_PRICES = {
+  "Selected Categories Total (Auto)": -1,
+  "Soft Glow Session (₹18,000+)": 18000,
+  "Signature Story (₹45,000+)": 45000,
+  "Royal Heritage (₹1,25,000+)": 125000,
+  "Custom Quote": 0,
+};
+
+function cfg() {
+  return window.SMILEY_CONFIG || {};
+}
+
+function getCategoryPrices() {
+  return cfg().shootCategoryPrices || DEFAULT_CATEGORY_PRICES;
+}
+
+function getPackagePrices() {
+  return cfg().packagePrices || DEFAULT_PACKAGE_PRICES;
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
@@ -38,7 +55,8 @@ function initMobileNav() {
 
 function loadOrders() {
   try {
-    const raw = localStorage.getItem(ORDER_CONFIG.ordersStorageKey);
+    const key = cfg().localReceiptsKey || "smiley_photography_orders_v1";
+    const raw = localStorage.getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -48,7 +66,8 @@ function loadOrders() {
 
 function saveOrders(list) {
   try {
-    localStorage.setItem(ORDER_CONFIG.ordersStorageKey, JSON.stringify(list));
+    const key = cfg().localReceiptsKey || "smiley_photography_orders_v1";
+    localStorage.setItem(key, JSON.stringify(list));
   } catch {
     /* ignore storage quota issues */
   }
@@ -56,7 +75,8 @@ function saveOrders(list) {
 
 function loadShortlist() {
   try {
-    const raw = localStorage.getItem(ORDER_CONFIG.shortlistStorageKey);
+    const key = cfg().shortlistStorageKey || "smiley_photography_shortlist_v1";
+    const raw = localStorage.getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -84,11 +104,21 @@ function formatIsoDate(d) {
   return `${y}-${m}-${day}`;
 }
 
+function normalizeCategoryName(raw) {
+  const val = String(raw || "").trim().toLowerCase();
+  if (val === "candid") return "Candid";
+  if (val === "pre-wedding" || val === "prewedding") return "Pre-Wedding";
+  if (val === "wedding") return "Wedding";
+  if (val === "maternity") return "Maternity";
+  if (val === "reels" || val === "cinematic" || val === "cinematic reels") return "Cinematic Reels";
+  return "";
+}
+
 function initOrderForm() {
   const form = document.getElementById("bookingForm");
   const clientName = document.getElementById("clientName");
   const clientPhone = document.getElementById("clientPhone");
-  const shootType = document.getElementById("shootType");
+  const shootCheckboxes = Array.from(document.querySelectorAll('input[name="shootTypes"]'));
   const eventDate = document.getElementById("eventDate");
   const location = document.getElementById("location");
   const packageType = document.getElementById("packageType");
@@ -99,71 +129,213 @@ function initOrderForm() {
   const confirmTitle = document.getElementById("confirmOrderTitle");
   const confirmMeta = document.getElementById("confirmOrderMeta");
   const favCountEl = document.getElementById("orderFavCount");
+  const favStrip = document.getElementById("favImportedStrip");
+  const favTitle = document.getElementById("favImportedTitle");
+  const favChips = document.getElementById("favImportedChips");
+  const abRows = document.getElementById("abRows");
+  const abTotalVal = document.getElementById("abTotalValue");
+  const abRemVal = document.getElementById("abRemainingValue");
 
-  // Pre-fill shoot/package from URL query string (e.g., from Packages cards)
-  const params = new URLSearchParams(window.location.search);
-  const reqShoot = params.get("shoot");
-  const reqPkg = params.get("package");
-  if (reqShoot && Array.from(shootType.options).some((o) => o.value === reqShoot)) {
-    shootType.value = reqShoot;
-  }
-  if (reqPkg && Array.from(packageType.options).some((o) => o.value === reqPkg)) {
-    packageType.value = reqPkg;
-  }
+  const getSelectedCategories = () =>
+    shootCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value);
 
-  const syncFavCount = () => {
-    const list = loadShortlist();
-    if (favCountEl) favCountEl.textContent = String(list.length);
+  const syncPillVisuals = () => {
+    shootCheckboxes.forEach((cb) => {
+      const label = cb.closest(".shoot-pill");
+      if (label) label.classList.toggle("active", cb.checked);
+    });
   };
-  syncFavCount();
-  window.addEventListener("pageshow", syncFavCount);
+
+  // Pre-select categories from BOTH My Favorites AND URL ?shoot=... / ?cat=...
+  const applyInitialSelections = () => {
+    const favs = loadShortlist();
+    if (favCountEl) favCountEl.textContent = String(favs.length);
+
+    const autoCats = new Set();
+    favs.forEach((item) => {
+      const normalized = normalizeCategoryName(item.category);
+      if (normalized) autoCats.add(normalized);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const reqShoot = params.get("shoot") || params.get("cat");
+    if (reqShoot) {
+      reqShoot.split(",").forEach((part) => {
+        const normalized = normalizeCategoryName(part);
+        if (normalized) autoCats.add(normalized);
+      });
+    }
+
+    const reqPkg = params.get("package");
+    if (reqPkg && Array.from(packageType.options).some((o) => o.value === reqPkg) && autoCats.size <= 1) {
+      packageType.value = reqPkg;
+    } else if (autoCats.size > 0) {
+      // Whenever favorites/multiple categories exist, auto-sum ALL selected categories!
+      packageType.value = "Selected Categories Total (Auto)";
+    }
+
+    if (autoCats.size === 0) {
+      autoCats.add("Candid");
+    }
+
+    shootCheckboxes.forEach((cb) => {
+      cb.checked = autoCats.has(cb.value);
+    });
+    syncPillVisuals();
+
+    // Render My Favorites imported summary strip
+    if (favStrip && favChips) {
+      if (favs.length > 0) {
+        const catCount = Array.from(
+          new Set(favs.map((f) => normalizeCategoryName(f.category)).filter(Boolean))
+        ).length;
+        if (favTitle) {
+          favTitle.textContent = `${favs.length} saved favorite${favs.length === 1 ? "" : "s"} across ${catCount} ${catCount === 1 ? "category" : "categories"} added automatically`;
+        }
+        favChips.innerHTML = "";
+        favs.forEach((f) => {
+          const chip = document.createElement("span");
+          chip.className = "fav-mini-chip";
+          chip.textContent = f.label || f.category;
+          favChips.appendChild(chip);
+        });
+        favStrip.hidden = false;
+      } else {
+        favStrip.hidden = true;
+      }
+    }
+  };
+
+  const getAmounts = () => {
+    const selectedCats = getSelectedCategories();
+    const catPrices = getCategoryPrices();
+    const pkgPrices = getPackagePrices();
+    const pkgVal = pkgPrices[packageType.value];
+
+    let total = 0;
+    let breakdownItems = [];
+
+    if (pkgVal === -1 || pkgVal === undefined) {
+      // Auto-sum EVERY selected shoot category!
+      selectedCats.forEach((cat) => {
+        const p = Number(catPrices[cat] || 0);
+        total += p;
+        breakdownItems.push({ label: cat, amount: p });
+      });
+    } else if (pkgVal === 0) {
+      total = 0;
+      breakdownItems = [{ label: "Custom Quote (To be finalized)", amount: 0 }];
+    } else {
+      total = Number(pkgVal);
+      breakdownItems = [{ label: packageType.value, amount: total }];
+    }
+
+    const paidRaw = Math.max(0, Number(advancePaid.value) || 0);
+    const paid = total > 0 ? Math.min(paidRaw, total) : paidRaw;
+    const remaining = Math.max(total - paid, 0);
+    return { selectedCats, total, paid, remaining, breakdownItems };
+  };
+
+  const refreshBreakdown = () => {
+    syncPillVisuals();
+    const { selectedCats, total, paid, remaining, breakdownItems } = getAmounts();
+    if (abRows) {
+      abRows.innerHTML = "";
+      if (selectedCats.length === 0 && packageType.value === "Selected Categories Total (Auto)") {
+        const warn = document.createElement("div");
+        warn.className = "ab-row ab-warn";
+        warn.textContent = "Please select at least 1 shoot category above.";
+        abRows.appendChild(warn);
+      } else {
+        breakdownItems.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "ab-row";
+          const lbl = document.createElement("span");
+          lbl.textContent = item.label;
+          const val = document.createElement("span");
+          val.textContent = item.amount > 0 ? formatInr(item.amount) : "TBD";
+          row.append(lbl, val);
+          abRows.appendChild(row);
+        });
+        if (paid > 0) {
+          const advRow = document.createElement("div");
+          advRow.className = "ab-row ab-paid";
+          advRow.innerHTML = `<span>Advance Paid</span><span>−${formatInr(paid)}</span>`;
+          abRows.appendChild(advRow);
+        }
+      }
+    }
+    if (abTotalVal) abTotalVal.textContent = total > 0 ? formatInr(total) : "TBD";
+    if (abRemVal) abRemVal.textContent = total > 0 ? formatInr(remaining) : "TBD";
+  };
+
+  applyInitialSelections();
+  refreshBreakdown();
+
+  // Keep synced when navigating back from My Favorites on mobile (bfcache)
+  window.addEventListener("pageshow", () => {
+    applyInitialSelections();
+    refreshBreakdown();
+  });
+
+  shootCheckboxes.forEach((cb) => cb.addEventListener("change", refreshBreakdown));
+  packageType.addEventListener("change", refreshBreakdown);
+  advancePaid.addEventListener("input", refreshBreakdown);
 
   const defaultDate = new Date(Date.now() + 30 * 86400000);
   defaultDate.setHours(0, 0, 0, 0);
   initCalendarPicker(defaultDate, eventDate);
 
-  const getAmounts = () => {
-    const total = ORDER_CONFIG.packagePrices[packageType.value] ?? 0;
-    const paidRaw = Math.max(0, Number(advancePaid.value) || 0);
-    const paid = total > 0 ? Math.min(paidRaw, total) : paidRaw;
-    const remaining = Math.max(total - paid, 0);
-    return { total, paid, remaining };
-  };
-
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = clientName.value.trim();
     const phone = clientPhone.value.trim();
+    const { selectedCats, total, paid, remaining } = getAmounts();
+
     if (!name || !phone) {
       showToast("Please enter your name and phone number.");
+      return;
+    }
+    if (selectedCats.length === 0) {
+      showToast("Please select at least one shoot category.");
       return;
     }
 
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
 
-    const { total, paid, remaining } = getAmounts();
-    const orders = loadOrders();
-    // Use random suffix when saving remotely to prevent duplicate codes across concurrent customers
-    const orderCode = window.createSmileySupabase && window.createSmileySupabase()
-      ? `SP-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`
-      : nextOrderCode(orders);
-    const methodVal = paymentMethod.value;
-    const status =
-      paid > 0
-        ? "Advance Paid"
-        : "Pending";
+    const shootTypeLabel = selectedCats.join(", ");
+    const pkgDisplay =
+      packageType.value === "Selected Categories Total (Auto)"
+        ? selectedCats.length > 1
+          ? `Multi-Category Bundle (${selectedCats.length} categories)`
+          : `${selectedCats[0]} Package`
+        : packageType.value;
 
-    const inspirations = loadShortlist().map((i) => ({ label: i.label, url: i.url }));
+    const orders = loadOrders();
+    const orderCode =
+      window.createSmileySupabase && window.createSmileySupabase()
+        ? `SP-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`
+        : nextOrderCode(orders);
+    const methodVal = paymentMethod.value;
+    const status = paid > 0 ? "Advance Paid" : "Pending";
+
+    const inspirations = loadShortlist().map((i) => ({
+      label: i.label,
+      url: i.url,
+      category: i.category,
+    }));
+
     const newOrder = {
       id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       orderCode,
       clientName: name,
       phone,
-      shootType: shootType.value,
+      shootType: shootTypeLabel,
+      shootTypes: selectedCats,
       eventDate: eventDate.value,
       location: location.value.trim() || "TBD",
-      packageName: packageType.value,
+      packageName: pkgDisplay,
       totalAmount: total,
       amountPaid: paid,
       remainingBalance: remaining,
@@ -174,7 +346,7 @@ function initOrderForm() {
       createdAt: new Date().toISOString(),
     };
 
-    // 1. Save to Supabase PostgreSQL (if configured — strict RLS INSERT only)
+    // 1. Save to Supabase PostgreSQL
     const sb = window.createSmileySupabase ? window.createSmileySupabase() : null;
     if (sb) {
       const { error } = await sb.from("orders").insert({
@@ -182,6 +354,7 @@ function initOrderForm() {
         client_name: newOrder.clientName,
         phone: newOrder.phone,
         shoot_type: newOrder.shootType,
+        shoot_types: newOrder.shootTypes,
         package_name: newOrder.packageName,
         event_date: newOrder.eventDate,
         location: newOrder.location,
@@ -204,7 +377,7 @@ function initOrderForm() {
       await window.sendToGoogleSheets(newOrder);
     }
 
-    // 3. Store personal receipt locally so customer can check their own order immediately
+    // 3. Save personal receipt locally for instant Track My Order lookup
     orders.unshift(newOrder);
     saveOrders(orders);
 
@@ -218,12 +391,8 @@ function initOrderForm() {
 
     if (codeEl) codeEl.textContent = orderCode;
     if (phoneEl) phoneEl.textContent = phone;
-    if (copyIdBtn) {
-      copyIdBtn.onclick = () => copyText(orderCode, `Copied Order ID: ${orderCode}`);
-    }
-    if (copyIdActionBtn) {
-      copyIdActionBtn.onclick = () => copyText(orderCode, `Copied Order ID: ${orderCode}`);
-    }
+    if (copyIdBtn) copyIdBtn.onclick = () => copyText(orderCode, `Copied Order ID: ${orderCode}`);
+    if (copyIdActionBtn) copyIdActionBtn.onclick = () => copyText(orderCode, `Copied Order ID: ${orderCode}`);
     if (copyBothBtn) {
       copyBothBtn.onclick = () =>
         copyText(`Order ID: ${orderCode}\nPhone: ${phone}`, "Copied Order ID & Phone!");
@@ -232,13 +401,14 @@ function initOrderForm() {
       trackLink.href = `track-order.html?order=${encodeURIComponent(orderCode)}&phone=${encodeURIComponent(phone)}`;
     }
     if (payLink) {
-      payLink.href = remaining > 0
-        ? `payments.html?order=${encodeURIComponent(orderCode)}&amount=${encodeURIComponent(remaining)}`
-        : `payments.html?order=${encodeURIComponent(orderCode)}`;
+      payLink.href =
+        remaining > 0
+          ? `payments.html?order=${encodeURIComponent(orderCode)}&amount=${encodeURIComponent(remaining)}`
+          : `payments.html?order=${encodeURIComponent(orderCode)}`;
     }
 
-    confirmTitle.textContent = `Order Confirmed!`;
-    confirmMeta.textContent = `${name} • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
+    confirmTitle.textContent = "Order Confirmed!";
+    confirmMeta.textContent = `${shootTypeLabel} • Total ${total > 0 ? formatInr(total) : "TBD"} • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
     confirmBox.hidden = false;
     confirmBox.scrollIntoView({ behavior: "smooth", block: "center" });
 
@@ -249,6 +419,7 @@ function initOrderForm() {
     paymentMethod.value = "Pending";
     notes.value = "";
     if (submitBtn) submitBtn.disabled = false;
+    refreshBreakdown();
     showToast(`Order ${orderCode} confirmed!`);
   });
 }
@@ -372,7 +543,6 @@ async function copyText(text, okMsg) {
     await navigator.clipboard.writeText(text);
     showToast(okMsg);
   } catch {
-    // Fallback for older mobile browsers / HTTP preview
     const ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";

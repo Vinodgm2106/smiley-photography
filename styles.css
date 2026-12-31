@@ -2470,6 +2470,171 @@ textarea {
   }
 }
 
+/* ---------- Multi-Select Shoot Type Pills & Live Amount Breakdown ---------- */
+.shoot-multi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.shoot-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #100e0d;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+
+.shoot-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shoot-pill-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.shoot-pill-price {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.shoot-pill:hover {
+  border-color: var(--gold);
+}
+
+.shoot-pill.active {
+  background: rgba(201, 164, 107, 0.16);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.shoot-pill.active .shoot-pill-name {
+  color: var(--text);
+}
+
+.shoot-pill.active .shoot-pill-price {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.fav-imported-strip {
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(227, 137, 122, 0.1);
+  border: 1px solid rgba(227, 137, 122, 0.35);
+}
+
+.fav-imported-strip[hidden] {
+  display: none;
+}
+
+.fav-imported-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #f3c2b8;
+  margin-bottom: 0.45rem;
+}
+
+.fav-imported-head a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.fav-imported-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.fav-mini-chip {
+  font-size: 0.71rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #141210;
+  border: 1px solid rgba(227, 137, 122, 0.4);
+  color: var(--text-soft);
+}
+
+.amount-breakdown {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  background: #100e0d;
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ab-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.ab-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.ab-row.ab-paid {
+  color: #7bc991;
+}
+
+.ab-row.ab-warn {
+  color: #f0b5a4;
+}
+
+.ab-total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.45rem;
+  margin-top: 0.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.ab-total strong {
+  color: var(--gold-bright);
+  font-size: 1.08rem;
+}
+
+.ab-balance {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.ab-balance strong {
+  color: #e6a99a;
+}
+
+@media (max-width: 520px) {
+  .shoot-multi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed;
