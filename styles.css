@@ -1611,6 +1611,21 @@ textarea {
   font-weight: 600;
 }
 
+.nav-admin-link {
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--gold-bright) !important;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-admin-link:hover {
+  background: rgba(201, 164, 107, 0.16);
+  border-color: var(--gold-bright);
+}
+
 .order-confirm-box {
   padding: 1.1rem 1.2rem;
   border-radius: var(--radius-md);

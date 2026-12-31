@@ -213,12 +213,16 @@ function initOrderForm() {
     const codeEl = document.getElementById("confirmOrderCode");
     const phoneEl = document.getElementById("confirmOrderPhone");
     const copyIdBtn = document.getElementById("copyOrderIdBtn");
+    const copyIdActionBtn = document.getElementById("copyOrderIdActionBtn");
     const copyBothBtn = document.getElementById("copyIdPhoneBtn");
 
     if (codeEl) codeEl.textContent = orderCode;
     if (phoneEl) phoneEl.textContent = phone;
     if (copyIdBtn) {
       copyIdBtn.onclick = () => copyText(orderCode, `Copied Order ID: ${orderCode}`);
+    }
+    if (copyIdActionBtn) {
+      copyIdActionBtn.onclick = () => copyText(orderCode, `Copied Order ID: ${orderCode}`);
     }
     if (copyBothBtn) {
       copyBothBtn.onclick = () =>
