@@ -217,12 +217,15 @@ function initOrderForm() {
     const paidRaw = Math.max(0, Number(advancePaid.value) || 0);
     const paid = total > 0 ? Math.min(paidRaw, total) : paidRaw;
     const remaining = Math.max(total - paid, 0);
-    return { selectedCats, total, paid, remaining, breakdownItems };
+    if (advancePaid) {
+      advancePaid.max = total > 0 ? String(total) : "";
+    }
+    return { selectedCats, total, paid, remaining, paidClamped: total > 0 && paidRaw > total, breakdownItems };
   };
 
   const refreshBreakdown = () => {
     syncDropdownDisplay();
-    const { selectedCats, total, paid, remaining, breakdownItems } = getAmounts();
+    const { selectedCats, total, paid, remaining, paidClamped, breakdownItems } = getAmounts();
     abRows.innerHTML = "";
 
     if (selectedCats.length === 0) {
@@ -245,7 +248,7 @@ function initOrderForm() {
         const advRow = document.createElement("div");
         advRow.className = "ab-row ab-paid";
         const aLbl = document.createElement("span");
-        aLbl.textContent = "Advance Paid";
+        aLbl.textContent = paidClamped ? "Advance Paid (capped at total)" : "Advance Paid";
         const aVal = document.createElement("span");
         aVal.textContent = `−${formatInr(paid)}`;
         advRow.append(aLbl, aVal);
@@ -260,9 +263,12 @@ function initOrderForm() {
   applyInitialSelections();
   refreshBreakdown();
 
-  window.addEventListener("pageshow", () => {
-    applyInitialSelections();
-    refreshBreakdown();
+  window.addEventListener("pageshow", (e) => {
+    // Only re-sync when restored from mobile Back/Forward cache (bfcache)
+    if (e.persisted) {
+      applyInitialSelections();
+      refreshBreakdown();
+    }
   });
 
   shootCheckboxes.forEach((cb) => cb.addEventListener("change", refreshBreakdown));
@@ -283,6 +289,16 @@ function initOrderForm() {
       showToast("Please enter your name and phone number.");
       return;
     }
+    if (name.length < 2) {
+      clientName.focus();
+      showToast("Please enter your full name (at least 2 letters).");
+      return;
+    }
+    if (phone.replace(/\D/g, "").length < 10) {
+      clientPhone.focus();
+      showToast("Please enter a valid 10-digit phone number.");
+      return;
+    }
     if (selectedCats.length === 0) {
       setDropdownOpen(true);
       showToast("Please select at least one shoot category.");
@@ -301,7 +317,7 @@ function initOrderForm() {
     const orders = loadOrders();
     const orderCode =
       window.createSmileySupabase && window.createSmileySupabase()
-        ? `SP-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`
+        ? `SP-${new Date().getFullYear()}-${String(Math.floor(10000 + Math.random() * 90000))}`
         : nextOrderCode(orders);
     const methodVal = paymentMethod.value;
     const status = paid > 0 ? "Advance Paid" : "Pending";
