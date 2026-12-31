@@ -89,39 +89,43 @@
               </div>
             </div>
 
-            <div class="field">
-              <div class="field-label-bar">
-                <label>Shoot Types (Select One or Multiple)</label>
-                <div class="shoot-quick-btns">
-                  <button type="button" class="mini-filter-btn" id="selectAllShootsBtn">Select All</button>
-                  <button type="button" class="mini-filter-btn" id="clearShootsBtn">Clear</button>
-                </div>
-              </div>
-              <div class="shoot-multi-grid" id="shootTypeGroup" role="group" aria-label="Select shoot categories">
-                <label class="shoot-pill">
+            <div class="field multi-dropdown-field" id="shootDropdownField">
+              <label for="shootDropdownTrigger">Shoot Types (Select One or Multiple)</label>
+              <button
+                type="button"
+                class="multi-dd-trigger"
+                id="shootDropdownTrigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="multi-dd-text" id="shootDropdownText">Select shoot types...</span>
+                <span class="multi-dd-arrow" aria-hidden="true">&#9662;</span>
+              </button>
+              <div class="multi-dd-menu" id="shootTypeGroup" role="group" aria-label="Select shoot categories" hidden>
+                <label class="multi-dd-option">
                   <input type="checkbox" name="shootTypes" value="Candid" />
-                  <span class="shoot-pill-name">Candid</span>
-                  <span class="shoot-pill-price">₹20,000</span>
+                  <span class="dd-opt-name">Candid</span>
+                  <span class="dd-opt-price">₹20,000</span>
                 </label>
-                <label class="shoot-pill">
+                <label class="multi-dd-option">
                   <input type="checkbox" name="shootTypes" value="Pre-Wedding" />
-                  <span class="shoot-pill-name">Pre-Wedding</span>
-                  <span class="shoot-pill-price">₹45,000</span>
+                  <span class="dd-opt-name">Pre-Wedding</span>
+                  <span class="dd-opt-price">₹45,000</span>
                 </label>
-                <label class="shoot-pill">
+                <label class="multi-dd-option">
                   <input type="checkbox" name="shootTypes" value="Wedding" />
-                  <span class="shoot-pill-name">Wedding</span>
-                  <span class="shoot-pill-price">₹1,25,000</span>
+                  <span class="dd-opt-name">Wedding</span>
+                  <span class="dd-opt-price">₹1,25,000</span>
                 </label>
-                <label class="shoot-pill">
+                <label class="multi-dd-option">
                   <input type="checkbox" name="shootTypes" value="Maternity" />
-                  <span class="shoot-pill-name">Maternity</span>
-                  <span class="shoot-pill-price">₹18,000</span>
+                  <span class="dd-opt-name">Maternity</span>
+                  <span class="dd-opt-price">₹18,000</span>
                 </label>
-                <label class="shoot-pill">
+                <label class="multi-dd-option">
                   <input type="checkbox" name="shootTypes" value="Cinematic Reels" />
-                  <span class="shoot-pill-name">Cinematic Reels</span>
-                  <span class="shoot-pill-price">₹25,000</span>
+                  <span class="dd-opt-name">Cinematic Reels</span>
+                  <span class="dd-opt-price">₹25,000</span>
                 </label>
               </div>
             </div>

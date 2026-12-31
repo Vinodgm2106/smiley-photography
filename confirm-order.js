@@ -129,8 +129,10 @@ function initOrderForm() {
   const confirmTitle = document.getElementById("confirmOrderTitle");
   const confirmMeta = document.getElementById("confirmOrderMeta");
   const favCountEl = document.getElementById("orderFavCount");
-  const selectAllBtn = document.getElementById("selectAllShootsBtn");
-  const clearBtn = document.getElementById("clearShootsBtn");
+  const ddField = document.getElementById("shootDropdownField");
+  const ddTrigger = document.getElementById("shootDropdownTrigger");
+  const ddText = document.getElementById("shootDropdownText");
+  const ddMenu = document.getElementById("shootTypeGroup");
   const abRows = document.getElementById("abRows");
   const abTotalVal = document.getElementById("abTotalValue");
   const abRemVal = document.getElementById("abRemainingValue");
@@ -139,11 +141,45 @@ function initOrderForm() {
     shootCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value);
 
   const syncPillVisuals = () => {
+    const catPrices = getCategoryPrices();
+    const chosen = getSelectedCategories();
     shootCheckboxes.forEach((cb) => {
-      const label = cb.closest(".shoot-pill");
-      if (label) label.classList.toggle("active", cb.checked);
+      const opt = cb.closest(".multi-dd-option");
+      if (opt) opt.classList.toggle("active", cb.checked);
     });
+    if (ddText) {
+      if (chosen.length === 0) {
+        ddText.textContent = "Select shoot types...";
+        ddText.classList.add("is-placeholder");
+      } else {
+        const sum = chosen.reduce((acc, c) => acc + Number(catPrices[c] || 0), 0);
+        ddText.textContent = `${chosen.join(", ")} — ${formatInr(sum)}`;
+        ddText.classList.remove("is-placeholder");
+      }
+    }
   };
+
+  const setDropdownOpen = (isOpen) => {
+    if (!ddMenu || !ddTrigger) return;
+    ddMenu.hidden = !isOpen;
+    ddTrigger.setAttribute("aria-expanded", String(isOpen));
+  };
+
+  if (ddTrigger && ddMenu) {
+    ddTrigger.addEventListener("click", () => {
+      setDropdownOpen(ddMenu.hidden);
+    });
+    document.addEventListener("click", (e) => {
+      if (!ddMenu.hidden && ddField && !ddField.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !ddMenu.hidden) {
+        setDropdownOpen(false);
+      }
+    });
+  }
 
   // Pre-select categories from BOTH My Favorites AND URL ?shoot=... / ?cat=...
   const applyInitialSelections = () => {
@@ -256,23 +292,6 @@ function initOrderForm() {
   });
 
   shootCheckboxes.forEach((cb) => cb.addEventListener("change", refreshBreakdown));
-  if (selectAllBtn) {
-    selectAllBtn.addEventListener("click", () => {
-      shootCheckboxes.forEach((cb) => {
-        cb.checked = true;
-      });
-      packageType.value = "Selected Categories Total (Auto)";
-      refreshBreakdown();
-    });
-  }
-  if (clearBtn) {
-    clearBtn.addEventListener("click", () => {
-      shootCheckboxes.forEach((cb) => {
-        cb.checked = false;
-      });
-      refreshBreakdown();
-    });
-  }
   packageType.addEventListener("change", refreshBreakdown);
   advancePaid.addEventListener("input", refreshBreakdown);
 
