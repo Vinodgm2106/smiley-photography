@@ -10,8 +10,8 @@ window.SMILEY_CONFIG = {
   instagram: "@smiley_photograph.y",
   whatsappNumber: "917676342895",
   displayPhone: "+91 76763 42895",
-  // Replace with your exact verified UPI ID (e.g., yourname@okicici / number@ybl)
-  upiId: "7676342895@ybl",
+  // Studio verified UPI ID
+  upiId: "vinodgm2002-1@okicici",
 
   // Paste your Supabase Project URL & anon public key (see backend-setup/SETUP_GUIDE.md)
   supabaseUrl: "",

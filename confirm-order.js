@@ -210,17 +210,33 @@ function initOrderForm() {
 
     const trackLink = document.getElementById("trackOrderLink");
     const payLink = document.getElementById("payOrderLink");
-    if (trackLink) trackLink.href = `track-order.html?order=${encodeURIComponent(orderCode)}`;
+    const codeEl = document.getElementById("confirmOrderCode");
+    const phoneEl = document.getElementById("confirmOrderPhone");
+    const copyIdBtn = document.getElementById("copyOrderIdBtn");
+    const copyBothBtn = document.getElementById("copyIdPhoneBtn");
+
+    if (codeEl) codeEl.textContent = orderCode;
+    if (phoneEl) phoneEl.textContent = phone;
+    if (copyIdBtn) {
+      copyIdBtn.onclick = () => copyText(orderCode, `Copied Order ID: ${orderCode}`);
+    }
+    if (copyBothBtn) {
+      copyBothBtn.onclick = () =>
+        copyText(`Order ID: ${orderCode}\nPhone: ${phone}`, "Copied Order ID & Phone!");
+    }
+    if (trackLink) {
+      trackLink.href = `track-order.html?order=${encodeURIComponent(orderCode)}&phone=${encodeURIComponent(phone)}`;
+    }
     if (payLink) {
       payLink.href = remaining > 0
         ? `payments.html?order=${encodeURIComponent(orderCode)}&amount=${encodeURIComponent(remaining)}`
         : `payments.html?order=${encodeURIComponent(orderCode)}`;
     }
 
-    confirmTitle.textContent = `Order Confirmed — ${orderCode}`;
-    confirmMeta.textContent = `Save your Order ID (${orderCode}) to track status • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
+    confirmTitle.textContent = `Order Confirmed!`;
+    confirmMeta.textContent = `${name} • Paid ${formatInr(paid)} • Remaining ${total > 0 ? formatInr(remaining) : "TBD"}`;
     confirmBox.hidden = false;
-    confirmBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    confirmBox.scrollIntoView({ behavior: "smooth", block: "center" });
 
     clientName.value = "";
     clientPhone.value = "";
@@ -345,6 +361,28 @@ function initCalendarPicker(initialDate, hiddenInput) {
   });
 
   applyDate(initialDate);
+}
+
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(okMsg);
+  } catch {
+    // Fallback for older mobile browsers / HTTP preview
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(okMsg);
+    } catch {
+      showToast("Select and copy manually.");
+    }
+    ta.remove();
+  }
 }
 
 function showToast(text) {

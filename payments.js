@@ -21,7 +21,7 @@ function initMobileNav() {
 
 function initPaymentControls() {
   const cfg = window.SMILEY_CONFIG || {};
-  const upiId = cfg.upiId || "7676342895@ybl";
+  const upiId = cfg.upiId || "vinodgm2002-1@okicici";
   const brandName = cfg.brandName || "Smiley Photography";
 
   const upiText = document.getElementById("studioUpiText");

@@ -9,17 +9,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const params = new URLSearchParams(window.location.search);
   const preCode = params.get("order");
-  if (preCode) document.getElementById("trackOrderCode").value = preCode;
+  const prePhone = params.get("phone");
+  if (preCode) document.getElementById("trackOrderCode").value = preCode.trim().toUpperCase();
+  if (prePhone) document.getElementById("trackPhone").value = prePhone.trim();
+
+  renderRecentLocalOrders();
+
+  if (preCode && prePhone) {
+    lookupOrder(normalizeOrderCode(preCode), prePhone.trim());
+  }
 
   const form = document.getElementById("trackForm");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const orderCode = document.getElementById("trackOrderCode").value.trim().toUpperCase();
+    const orderCode = normalizeOrderCode(document.getElementById("trackOrderCode").value);
     const phone = document.getElementById("trackPhone").value.trim();
     if (!orderCode || !phone) return;
     await lookupOrder(orderCode, phone);
   });
 });
+
+function normalizeOrderCode(value) {
+  return String(value || "").toUpperCase().replace(/\s+/g, "").trim();
+}
+
+function renderRecentLocalOrders() {
+  const box = document.getElementById("recentOrdersBox");
+  const list = document.getElementById("recentOrdersList");
+  if (!box || !list) return;
+  const receipts = loadLocalReceipts();
+  if (!receipts.length) {
+    box.hidden = true;
+    return;
+  }
+  list.innerHTML = "";
+  receipts.slice(0, 5).forEach((o) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "recent-order-chip";
+    btn.textContent = `${o.orderCode} • ${o.shootType} (${formatDate(o.eventDate)})`;
+    btn.addEventListener("click", () => {
+      document.getElementById("trackOrderCode").value = o.orderCode;
+      document.getElementById("trackPhone").value = o.phone;
+      lookupOrder(normalizeOrderCode(o.orderCode), o.phone);
+    });
+    list.appendChild(btn);
+  });
+  box.hidden = false;
+}
 
 function initMobileNav() {
   const toggle = document.getElementById("navToggle");
@@ -104,12 +141,18 @@ async function lookupOrder(orderCode, phone) {
     const tail = normalizePhone10(phone);
     order = loadLocalReceipts().find(
       (o) =>
-        String(o.orderCode || "").toUpperCase() === orderCode &&
+        normalizeOrderCode(o.orderCode) === orderCode &&
         normalizePhone10(o.phone) === tail
     );
   }
 
   if (!order) {
+    const msgEl = document.getElementById("trackNotFoundText");
+    if (msgEl) {
+      msgEl.innerHTML = sb
+        ? 'Double-check your Order ID and phone number, or call Smiley Photography at <a href="tel:+917676342895" class="inline-gold-link">+91 76763 42895</a>.'
+        : 'Orders booked on a different device (PC vs phone) will sync automatically once Supabase is connected. Call <a href="tel:+917676342895" class="inline-gold-link">+91 76763 42895</a> for instant confirmation.';
+    }
     notFoundEl.hidden = false;
     return;
   }

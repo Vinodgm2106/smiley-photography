@@ -2384,9 +2384,74 @@ textarea {
   display: none;
 }
 
+.confirm-receipt {
+  background: #100e0d;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.receipt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.receipt-row small {
+  display: block;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.receipt-row code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+.recent-local-orders {
+  margin-top: 1.15rem;
+}
+
+.recent-orders-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.recent-order-chip {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--gold-bright);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.recent-order-chip:hover {
+  background: rgba(201, 164, 107, 0.18);
+  transform: translateY(-1px);
+}
+
 @media (max-width: 720px) {
   .order-result-grid {
     grid-template-columns: 1fr;
+  }
+
+  .order-result-card {
+    padding: 1.25rem;
   }
 }
 

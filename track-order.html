@@ -66,11 +66,11 @@
             <div class="field-row">
               <div class="field">
                 <label for="trackOrderCode">Order ID</label>
-                <input id="trackOrderCode" type="text" placeholder="e.g. SP-2026-001" required />
+                <input id="trackOrderCode" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. SP-2026-001" required />
               </div>
               <div class="field">
                 <label for="trackPhone">Registered Phone Number</label>
-                <input id="trackPhone" type="tel" placeholder="e.g. 9876543210" required />
+                <input id="trackPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 9876543210" required />
               </div>
             </div>
             <button type="submit" class="btn btn-gold btn-full">Find My Order</button>
@@ -127,9 +127,14 @@
           </div>
         </div>
 
+        <div class="recent-local-orders" id="recentOrdersBox" hidden>
+          <p class="meta-label" style="margin-bottom:0.55rem;">Recent Orders on This Device (Tap to View)</p>
+          <div class="recent-orders-list" id="recentOrdersList"></div>
+        </div>
+
         <div class="orders-empty" id="trackNotFound" style="margin-top:1.5rem;" hidden>
           <h3>No matching order found</h3>
-          <p>Double-check your Order ID and phone number, or call Smiley Photography at <a href="tel:+917676342895" class="inline-gold-link">+91 76763 42895</a>.</p>
+          <p id="trackNotFoundText">Double-check your Order ID and phone number, or call Smiley Photography at <a href="tel:+917676342895" class="inline-gold-link">+91 76763 42895</a>.</p>
         </div>
       </div>
     </section>
